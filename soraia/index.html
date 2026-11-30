@@ -14,8 +14,18 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>body { font-family: 'Inter', sans-serif; }</style>
-</head>
+<style>.leal-footer{padding:36px 20px;background:#09192d;font-size:14px}.leal-footer-inner{max-width:650px;margin:auto}.leal-signature{display:flex;align-items:center;justify-content:center;gap:16px;text-align:left}.leal-signature img{width:76px;height:76px;border:2px solid #d6b77c;border-radius:50%;object-fit:cover;object-position:center 30%}.leal-signature strong{display:block;color:#d6b77c;font-size:23px}.leal-signature span,.leal-signature small,.leal-footer-brand small{display:block}.leal-signature span{color:#fff;font-size:16px}.leal-footer-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:20px 0}.leal-footer-actions a{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border:1px solid #d6b77c;border-radius:8px;color:#d6b77c;text-decoration:none;font-weight:600}.leal-footer-actions #whatsappRodape{background:#128c4b;border-color:#128c4b;color:white}.leal-footer [hidden]{display:none!important}.leal-footer-brand{border-top:1px solid #34445a;padding-top:20px}.leal-footer-brand strong{font-size:20px;letter-spacing:2px;color:#d6b77c}.leal-footer-brand small:last-child{margin-top:10px;opacity:.7}</style><style>#inicio > .fl-nav,#inicio > .fl-hero,#inicio > .lp-section,#inicio > .lp-about{display:none!important}</style></head>
 <body class="bg-slate-900 text-slate-100 min-h-screen">
+<script>
+  // O endereço principal abre a apresentação. Links diretos e retornos do Planner
+  // abrem o simulador automaticamente, sem alterar os cálculos.
+  if (true || location.hash === '#simulador' ||
+      location.hash.startsWith('#lotus=') ||
+      new URLSearchParams(location.search).get('planner') === '1' ||
+      new URLSearchParams(location.search).get('sim') === '1') {
+    document.documentElement.classList.add('lotus-sim-open');
+  }
+</script>
 
 <style>
   :root { --navy:#071a33; --navy2:#0d2b50; --gold:#f4c542; --ink:#14243a; }
@@ -98,43 +108,72 @@
     .fl-hero { padding-top:48px; }
   }
 </style>
-<div class="fl-site">
-  <nav class="fl-nav">
-    <div class="fl-brand"><span id="nomeMarca">SORAIA MELLO</span> <span>| GERENTE</span></div>
-    <div class="fl-navlinks">
-      <a href="#solucoes">Soluções</a>
-      <a href="#simulador">Simulador</a>
-      <a href="../planner/?versao=soraia" style="color:var(--gold);font-weight:700">Leal Finanças</a>
-      <a id="whatsappNav" class="fl-cta" href="https://wa.me/5511999297191?text=Olá%2C%20Soraia!%20Gostaria%20de%20conversar%20sobre%20planejamento%20com%20consórcio." target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </div>
-  </nav>
-  <section class="fl-hero">
-    <div class="fl-hero-inner">
-      <div>
-        <span class="fl-eyebrow">Planejamento financeiro e patrimonial</span>
-        <h1>Seu próximo passo patrimonial começa com <em>planejamento.</em></h1>
-        <p>Estratégias de consórcio para aquisição de imóveis, veículos e ativos, expansão de negócios e organização de projetos de curto, médio e longo prazo.</p>
-        <a class="fl-cta" href="#simulador">Faça uma simulação</a>
-      </div>
-      <div class="fl-hero-card">
-        <strong>ATENDIMENTO CONSULTIVO</strong>
-        <ul>
-          <li>Planejamento de aquisição de bens</li>
-          <li>Alternativas para pessoa física e empresas</li>
-          <li>Comparativo entre consórcio e financiamento</li>
-          <li>Análise de cenários conforme seu objetivo</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-  <style>.lotus-compact{padding-top:30px;padding-bottom:30px}.lotus-compact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.lotus-compact-item{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;padding:13px 16px;background:#0c2543;border:1px solid #294564;border-radius:10px;color:#eaf1fa;text-decoration:none;cursor:pointer;font:inherit}.lotus-compact-item:hover,.lotus-compact-item:focus-visible{border-color:#34d399}.lotus-compact-item strong{display:block;font-size:14px}.lotus-compact-item small{display:block;color:#b9cbe0;font-size:12px;margin-top:3px}.lotus-compact-item em{font-style:normal;color:#34d399}.lotus-compact-item.planner strong{color:var(--gold)}@media(max-width:700px){.lotus-compact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lotus-compact-item{padding:11px}}@media(max-width:360px){.lotus-compact-grid{grid-template-columns:1fr}}</style><section class="fl-section lotus-compact" id="solucoes"><h2 style="font-size:24px">Soluções para seus objetivos</h2><p class="fl-lead" style="margin-bottom:16px">Escolha uma modalidade para explorar.</p><div class="lotus-compact-grid"><button type="button" class="lotus-compact-item" onclick="abrirSolucao('imovel')"><span><strong>Imóveis</strong><small>Aquisição e patrimônio</small></span><em aria-hidden="true">→</em></button><button type="button" class="lotus-compact-item" onclick="abrirSolucao('auto')"><span><strong>Automóveis</strong><small>Compra e renovação</small></span><em aria-hidden="true">→</em></button><button type="button" class="lotus-compact-item" onclick="abrirSolucao('maquinario')"><span><strong>Agronegócio</strong><small>Máquinas e expansão</small></span><em aria-hidden="true">→</em></button><button type="button" class="lotus-compact-item" onclick="abrirSolucao('pesados')"><span><strong>Pesados e frota</strong><small>Renovação de ativos</small></span><em aria-hidden="true">→</em></button><button type="button" class="lotus-compact-item" onclick="abrirSolucao('embarcacao')"><span><strong>Náutico</strong><small>Embarcações</small></span><em aria-hidden="true">→</em></button><button type="button" class="lotus-compact-item" onclick="abrirSolucao('servicos')"><span><strong>Serviços</strong><small>Projetos pessoais</small></span><em aria-hidden="true">→</em></button><button type="button" class="lotus-compact-item" onclick="abrirSolucao('capital_giro')"><span><strong>Levantamento de capital</strong><small>Estratégias financeiras</small></span><em aria-hidden="true">→</em></button><button type="button" class="lotus-compact-item" onclick="abrirSolucao('investimento')"><span><strong>Investimentos</strong><small>Construção patrimonial</small></span><em aria-hidden="true">→</em></button><a class="lotus-compact-item planner" href="../planner/?versao=soraia"><span><strong>Leal Finanças</strong><small>Planejamento consultivo</small></span><em aria-hidden="true">→</em></a></div><p class="fl-opportunity-note" style="margin-top:12px">Simulações ilustrativas, sujeitas às condições contratuais. Lance não assegura contemplação.</p></section>
+
+<style>
+  /* Integração da apresentação, Leal Finanças e Leal Finanças — Soraia Mello - Gerente */
+  html:not(.lotus-sim-open) #simulador,
+  html:not(.lotus-sim-open) #simuladorConteudo,
+  html:not(.lotus-sim-open) #compartilharSimulador,
+  html:not(.lotus-sim-open) .fl-install,
+  html:not(.lotus-sim-open) .fl-disclaimer {display:none!important}
+  .lp-return {display:inline-block;margin:4px 0 14px;color:#dfbd78;font-size:13px;text-decoration:none;font-weight:700}
+  .lp-return:hover {text-decoration:underline}
+  .lp-intro {background:#07182c;color:#eaf1fa}
+  .lp-intro .fl-nav {position:relative;background:#091b31;border-color:#28415d}
+  .lp-intro .fl-navlinks {gap:17px}
+  .lp-intro .fl-navlinks a:not(.fl-cta):hover {color:#f0cd83}
+  .lp-intro .fl-brand {font-size:14px;white-space:normal}
+  .lp-intro .fl-hero {padding:74px clamp(20px,6vw,88px) 75px;background:radial-gradient(ellipse at 87% 8%,rgba(50,93,135,.4),transparent 46%),linear-gradient(132deg,#09192d 0%,#102b4c 100%)}
+  .lp-intro .fl-hero-inner {max-width:1140px;grid-template-columns:1.18fr .82fr;gap:52px}
+  .lp-intro .fl-eyebrow {color:#dfbd78}
+  .lp-intro .fl-hero h1 {font-size:clamp(34px,4.75vw,59px);line-height:1.13;max-width:720px}
+  .lp-intro .fl-hero h1 em {color:#dfbd78}
+  .lp-intro .fl-hero p {max-width:635px;color:#d3e0ee;font-size:16px}
+  .lp-actions {display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:5px 0 18px}
+  .lp-actions a {min-height:46px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+  .lp-actions .fl-cta {background:#dfbd78;color:#10243b!important}
+  .lp-alt {border:1px solid #a9b9c9;color:#edf3fa;text-decoration:none;font-weight:700;font-size:13px;padding:12px 17px;border-radius:9px}
+  .lp-alt:hover {background:#ffffff14}
+  .lp-hint {color:#b6c7d9;font-size:12px}
+  .lp-intro .fl-hero-card {background:rgba(7,20,39,.74);border:1px solid rgba(223,189,120,.38);padding:28px}
+  .lp-question {font-size:21px;line-height:1.43;font-weight:700;color:#fff;margin:10px 0 20px}
+  .lp-prompts {list-style:none;padding:0;margin:0;display:grid;gap:13px}
+  .lp-prompts li {color:#cedaeb;font-size:14px;line-height:1.5;border-top:1px solid #29415d;padding-top:11px}
+  .lp-section {max-width:1140px;margin:0 auto;padding:56px 22px}
+  .lp-section h2 {color:#fff;font-weight:750;font-size:clamp(25px,3vw,34px);margin:0 0 12px}
+  .lp-section p {color:#bfcedf;line-height:1.65}
+  .lp-kicker {color:#dfbd78;font-size:11px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;margin-bottom:11px;display:block}
+  .lp-stepgrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+  .lp-step {border:1px solid #29425d;border-radius:16px;background:#0d2743;padding:24px;min-height:185px}
+  .lp-step-num {font-size:12px;font-weight:800;color:#dfbd78;letter-spacing:.12em}
+  .lp-step h3 {color:#fff;margin:13px 0 9px;font-size:20px;font-weight:750}
+  .lp-step p {font-size:13px;margin:0}
+  .lp-step a {display:inline-block;color:#dfbd78;margin-top:14px;font-size:13px;font-weight:700;text-decoration:none}
+  .lp-about {border-top:1px solid #263d57;border-bottom:1px solid #263d57;background:#0a2038}
+  .lp-about-inner {max-width:1140px;margin:auto;padding:33px 22px;display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:28px}
+  .lp-about strong {font-size:20px;color:#fff}
+  .lp-about p {margin:0;color:#bed0e2;line-height:1.65;font-size:14px}
+  .lp-solutions {padding-top:48px;padding-bottom:47px}
+  .lp-services {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+  .lp-service {display:block;width:100%;text-align:left;background:#0e2948;border:1px solid #2b4764;border-radius:13px;padding:21px 18px;color:white;cursor:pointer;font:inherit;min-height:135px}
+  .lp-service:hover,.lp-service:focus-visible {border-color:#dfbd78;outline-offset:2px}
+  .lp-service b {display:block;font-size:15px;margin-bottom:7px}
+  .lp-service span {color:#bfcede;font-size:12px;line-height:1.5}
+  .lp-service small {display:block;color:#dfbd78;margin-top:12px;font-weight:700}
+  .lp-intro .fl-simulator-intro {padding-top:38px;padding-bottom:25px;max-width:1140px;border-top:1px solid #28415d}
+  .lp-intro .fl-simulator-intro p {max-width:790px}
+  .lp-intro a:focus-visible {outline:3px solid #f4cd86;outline-offset:3px}
+  @media(max-width:860px){.lp-intro .fl-hero-inner{grid-template-columns:1fr;gap:26px}.lp-stepgrid{grid-template-columns:1fr}.lp-services{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-about-inner{grid-template-columns:1fr;gap:12px}}
+  @media(max-width:520px){.lp-intro .fl-hero{padding:46px 20px 44px}.lp-actions a{width:100%}.lp-services{grid-template-columns:1fr}.lp-service{min-height:unset}.lp-intro .fl-navlinks{gap:12px}.lp-step{min-height:unset}}
+</style>
+<div class="fl-site lp-intro" id="inicio">
   <div class="fl-simulator-intro" id="simulador">
-    <h2>Simulador estratégico</h2>
-    <p>Compare cenários de consórcio e financiamento. Ajuste os valores e as premissas para iniciar uma conversa consultiva.</p>
+    <a href="./inicio/" class="lp-return" id="voltarApresentacao">← Voltar à apresentação</a>
+    
   </div>
 </div>
 
-    <div class="max-w-7xl mx-auto px-4 py-8">
+    <div id="simuladorConteudo" class="max-w-7xl mx-auto px-4 py-8">
         <!-- Header -->
         <header class="mb-8 border-b border-slate-800 pb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
@@ -393,7 +432,31 @@
 
             <!-- Results & Analysis Area -->
             <div class="lg:col-span-8 space-y-6">
-                <section id="painelIndices" class="bg-slate-800/60 border border-slate-700 rounded-xl p-5 space-y-3" style="display:none"><h2 class="text-lg font-semibold">Projeção patrimonial com índices oficiais</h2><p class="text-xs text-slate-300">O reajuste da carta não é rendimento. Valorização e aluguel são hipóteses, sem garantia de retorno ou contemplação.</p><label class="block">Índice<select id="indiceOficial" class="w-full bg-slate-900 p-2"><option value="192">INCC — FGV</option><option value="433">IPCA — IBGE</option><option value="189">IGP-M — FGV</option><option value="manual">Taxa manual</option></select></label><label class="block">Taxa anual para projeção (%)<input id="taxaOficial" type="number" step="0.01" class="w-full bg-slate-900 p-2"></label><label class="block">Horizonte da projeção (meses, até 240)<input id="anosIndice" type="number" value="180" min="1" max="240" step="1" class="w-full bg-slate-900 p-2"></label><label class="flex gap-2 items-center"><input id="vincularPrazoPatrimonial" type="checkbox" checked> Acompanhar automaticamente o prazo do consórcio</label><label class="block">Mês de referência antecipado (1 até o prazo da projeção)<input id="mesRetiradaIndice" type="number" value="120" min="1" max="240" step="1" class="w-full bg-slate-900 p-2"></label><label class="block">Valorização hipotética do imóvel (% a.a.)<input id="valorizacaoIndice" type="number" value="4" step="0.1" class="w-full bg-slate-900 p-2"></label><p id="statusIndice" class="text-xs text-amber-200">Aguardando consulta...</p><button type="button" onclick="consultarIndices()" class="bg-emerald-600 rounded p-2">Atualizar índices</button><div id="resultadoIndice" class="space-y-2 text-sm"></div><p class="text-xs text-slate-400">Fonte: Banco Central/SGS. Projeção repete hipoteticamente o acumulado dos últimos 12 meses; não representa previsão ou lucro líquido. Não inclui custos contratuais, impostos ou parcelas.</p></section>
+                <section id="painelIndices" class="bg-slate-800/60 border border-slate-700 rounded-xl p-5 space-y-4" style="display:none">
+<h2 class="text-lg font-semibold text-emerald-300">Planejamento Patrimonial Imobiliário</h2>
+<p class="text-xs text-slate-300">Simule a aquisição de um imóvel, sua valorização hipotética e a renda de aluguel. Contemplação, valorização e renda não são garantidas. O reajuste da carta não representa rendimento.</p>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<label class="block text-sm">Tabela imobiliária Unifisa<select id="planoPatrimonial" class="w-full bg-slate-900 p-2 rounded"></select></label>
+<div id="resumoTabelaPatrimonial" class="text-xs text-emerald-200 self-center">Selecione a tabela imobiliária.</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<label class="block text-sm">Cenário de valorização<select id="cenarioPatrimonial" class="w-full bg-slate-900 p-2 rounded"><option value="2">Conservador (2% a.a.)</option><option value="4" selected>Intermediário (4% a.a.)</option><option value="6">Otimista (6% a.a.)</option><option value="manual">Personalizado</option></select></label>
+<label class="block text-sm">Valorização hipotética do imóvel (% a.a.)<input id="valorizacaoIndice" type="number" value="4" step="0.1" class="w-full bg-slate-900 p-2 rounded"></label>
+<label class="block text-sm">Prazo da projeção (meses, até 240)<input id="anosIndice" type="number" value="180" min="1" max="240" step="1" class="w-full bg-slate-900 p-2 rounded"></label>
+<label class="flex items-center gap-2 text-sm"><input id="vincularPrazoPatrimonial" type="checkbox" checked> Acompanhar prazo do consórcio</label>
+<label class="block text-sm">Mês hipotético de contemplação/aquisição<input id="mesRetiradaIndice" type="number" value="120" min="1" max="240" step="1" class="w-full bg-slate-900 p-2 rounded"></label>
+
+<label class="block text-sm">Aluguel mensal bruto após aquisição (R$)<input id="aluguelPatrimonial" type="number" value="0" min="0" step="0.01" class="w-full bg-slate-900 p-2 rounded"></label>
+<label class="block text-sm">Vacância estimada (% do período)<input id="vacanciaPatrimonial" type="number" value="10" min="0" max="100" step="1" class="w-full bg-slate-900 p-2 rounded"></label>
+<label class="block text-sm">Despesas mensais do imóvel (R$)<input id="despesasPatrimoniais" type="number" value="0" min="0" step="0.01" class="w-full bg-slate-900 p-2 rounded"></label>
+</div>
+<details class="border border-slate-700 rounded-xl p-3"><summary class="cursor-pointer text-sm text-emerald-300">Índices de correção da carta (INCC / IPCA)</summary>
+<div class="space-y-3 mt-3"><label class="block text-sm">Índice<select id="indiceOficial" class="w-full bg-slate-900 p-2 rounded"><option value="192">INCC — FGV</option><option value="433">IPCA — IBGE</option><option value="manual">Taxa manual</option></select></label>
+<label class="block text-sm">Taxa anual de correção da carta (% a.a.)<input id="taxaOficial" type="number" step="0.01" class="w-full bg-slate-900 p-2 rounded"></label>
+<p id="statusIndice" class="text-xs text-amber-200">Aguardando consulta...</p><button type="button" onclick="consultarIndices()" class="bg-emerald-600 rounded p-2">Atualizar índices</button></div></details>
+<div id="resultadoIndice" class="space-y-3 text-sm"></div>
+<p class="text-xs text-slate-400">Projeções nominais e ilustrativas. Parcela informada manualmente, sem reajustes futuros; não substitui proposta comercial. Não inclui tributos, despesas de aquisição, lances, seguros e outros custos não informados. A aquisição depende de contemplação e das regras contratuais.</p>
+</section>
                  <!-- Top Summary Cards -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="bg-slate-800/60 border border-slate-700/60 p-4 rounded-xl">
@@ -454,9 +517,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="mt-4 bg-emerald-950/30 border border-emerald-800/50 p-4 rounded-xl text-xs text-emerald-300 leading-relaxed" id="textoDiferencas">
-                        <strong>Resumo da Diferença:</strong> O comparativo demonstra a economia expressiva ao optar pelo consórcio em vez de financiar no banco.
-                    </div>
+                    <div id="textoDiferencas" style="display:none" aria-hidden="true"></div>
                 </div>
 
 
@@ -478,7 +539,7 @@
 <section class="max-w-7xl mx-auto px-4 pb-8" id="compartilharSimulador">
   <div class="bg-slate-800/60 border border-emerald-800/50 rounded-2xl p-5">
     <h2 class="text-lg font-semibold text-white">Compartilhar Leal Finanças</h2>
-    <p class="text-sm text-slate-300 my-3">Compartilhe o Leal Finanças com os dados de atendimento da gerente Soraia Mello.</p>
+    <p class="text-sm text-slate-300 my-3">Um único lugar para criar seu link. Seus dados já aparecem preenchidos; você pode alterá-los para outro consultor, se precisar.</p>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
       <label class="text-sm text-slate-200">Nome do consultor
         <input id="nomeGerador" maxlength="70" autocomplete="name" class="mt-1 w-full bg-slate-900 border border-slate-600 rounded-lg p-3 text-white" value="Soraia Mello - Gerente" readonly>
@@ -776,6 +837,7 @@
             window.open('https://wa.me/'+consultorAtual.numero+'?text='+encodeURIComponent(mensagem),'_blank','noopener');
         }
         function abrirSolucao(produto) {
+          document.documentElement.classList.add('lotus-sim-open');
             const seletor=document.getElementById('produto');
             if(!seletor || !Array.from(seletor.options).some(op=>op.value===produto))return;
             seletor.value=produto;
@@ -831,7 +893,7 @@
             document.getElementById('planoUnifisa').value='';
             atualizarTabelaUnifisa();
             document.getElementById('ativarReduzida').checked=false;
-            if(prod==='investimento'){document.getElementById('prazoConsorcio').value=240;sincronizarPrazoPatrimonial();}
+            if(prod==='investimento'){preencherPlanosPatrimoniais();document.getElementById('planoUnifisa').value=document.getElementById('planoPatrimonial').value;document.getElementById('prazoConsorcio').value=240;sincronizarPrazoPatrimonial();}
             const investimento=prod==='investimento';
             document.getElementById('resEconomia').closest('.grid.grid-cols-1').style.display=investimento?'none':'grid';
             document.getElementById('textoDiferencas').parentElement.style.display=investimento?'none':'block';
@@ -1198,17 +1260,15 @@
             if(planoSelecionado?.power)document.getElementById('linhaResumoPlano').textContent+=' | Plano Power: confirme vigência e disponibilidade do grupo antes de apresentar proposta.';
 
             if(!prazoPlanoValido)document.getElementById('linhaResumoPlano').textContent='ATENÇÃO: crédito ou prazo fora das condições cadastradas do Plano Power/tabela comercial. Resultados não válidos para proposta.';
-            document.getElementById('linhaValorAntecipacao').style.display=mesesTaxaAntecipada>0?'flex':'none';
-            document.getElementById('valValorAntecipacao').textContent=fmt(totalTaxaAntecipada);
-            document.getElementById('labelValorAntecipacao').textContent=mesesTaxaAntecipada>1
-              ? 'Antecipação total (diluída em '+mesesTaxaAntecipada+' parcelas):'
-              : 'Valor da antecipação na 1ª parcela:';
-            document.getElementById('linhaParcelaComAntecipacao').style.display=mesesTaxaAntecipada>1?'flex':'none';
-            document.getElementById('labelParcelaComAntecipacao').textContent='Parcela total nos primeiros '+mesesTaxaAntecipada+' meses (inclui antecipação):';
+            document.getElementById('linhaValorAntecipacao').style.display='none';
+            document.getElementById('linhaParcelaComAntecipacao').style.display=mesesTaxaAntecipada>0?'flex':'none';
+            document.getElementById('labelParcelaComAntecipacao').textContent=mesesTaxaAntecipada>1
+              ? '1ª à '+mesesTaxaAntecipada+'ª parcela:'
+              : '1ª parcela:';
             document.getElementById('valParcelaComAntecipacao').textContent=fmt(parcelaPre);
             document.getElementById('labelParcPre').textContent=mesesTaxaAntecipada>1
-              ? 'Parcela mensal sem antecipação (a partir do '+(mesesTaxaAntecipada+1)+'º mês):'
-              : (ativarRed?'Parcela mensal reduzida:':'Parcela mensal:');
+              ? (mesesTaxaAntecipada+1)+'ª parcela em diante:'
+              : (mesesTaxaAntecipada===1?'Demais parcelas:':(ativarRed?'Parcela mensal reduzida:':'Parcela mensal:'));
             document.getElementById('valParcRed').textContent=fmt(parcelaReduzida);
             document.getElementById('valParcPos').textContent=fmt(parcelaPos);
             document.getElementById('linhaPrazoPosLance').style.display=modoAbate==='prazo'?'flex':'none';
@@ -1244,15 +1304,44 @@
             const diffLabel=diferenca>=0?'desembolso nominal estimado menor no consórcio':'desembolso nominal estimado menor no financiamento';
             const diffText=fmt(Math.abs(diferenca));
             const reducaoText=modoAbate==='prazo'?`O lance reduz aproximadamente ${reducaoMeses} mês(es) do período restante, mantendo a parcela pós-contemplação estimada em ${fmt(parcelaPos)}.`:`O lance é distribuído pelos ${prazoRestante} mês(es) restantes, levando a parcela pós-contemplação estimada a ${fmt(parcelaPos)}.`;
-            const resumo=`<strong>Resumo da simulação (valores nominais, sem reajuste futuro):</strong><br>`+
-              `• Crédito contratado: <strong>${fmt(credito)}</strong>; crédito líquido após lance embutido: <strong>${fmt(creditoLiquido)}</strong>.<br>`+
-              `• Composição estimada do plano: crédito ${fmt(credito)} + administração ${fmt(totalAdm)} (${fmtPct(taxaAdmPct)}) + reserva ${fmt(totalReserva)} (${fmtPct(reservaPct)}) + seguro estimado ${fmt(totalSeguro)} = <strong>${fmt(totalPlano)}</strong>.<br>`+
-              `• Antes da contemplação: ${mesesAntes} mês(es); parcelas calculadas por fase, com total pago de ${fmt(pagoAntes)}. Lance próprio aplicado: ${fmt(lanceProprioAplicado)}; lance embutido aplicado: ${fmt(embutidoAplicado)}.<br>`+
-              `• ${reducaoText}<br>`+
-              `• Desembolso estimado no consórcio (parcelas + lance com recursos próprios): <strong>${fmt(desembolsoCons)}</strong>.<br>`+
-              `• Financiamento ${sistema.toUpperCase()}: entrada ${fmt(valorEntrada)}, saldo financiado ${fmt(custosFin.saldoFinanciado)}, parcelas ${fmt(totalParcelasFin)} e desembolso total ${fmt(custoFin)}. Os encargos estão no quadro do financiamento.<br>`+
-              `• Diferença nominal: <strong>${diffText}</strong> (${diffLabel}). Essa comparação não representa equivalência perfeita de prazo, disponibilidade imediata ou poder de compra.`+
-              (aviso.length?`<br><br><strong>Atenção:</strong><br>• ${aviso.join('<br>• ')}`:'');
+            const itemResumo=(titulo,valor,cor='text-white')=>`<div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/70"><p class="text-xs text-slate-400 mb-1">${titulo}</p><p class="text-base sm:text-lg font-semibold ${cor} break-words">${valor}</p></div>`;
+            const detalheResumo=(rotulo,valor)=>`<div class="flex flex-wrap justify-between gap-2 py-2 border-b border-slate-700/70"><span class="text-slate-400">${rotulo}</span><strong class="text-slate-100 text-right">${valor}</strong></div>`;
+            const resumo=`
+              <div class="space-y-4">
+                <div><h3 class="text-base sm:text-lg font-semibold text-slate-100">Resumo financeiro</h3><p class="text-xs text-slate-400 mt-1">Valores nominais estimados, sem reajustes futuros.</p></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${itemResumo('Crédito contratado',fmt(credito))}
+                  ${itemResumo('Parcela mensal do consórcio',fmt(parcelaReduzida))}
+                  ${itemResumo('Total estimado do consórcio',fmt(desembolsoCons),'text-emerald-300')}
+                  ${itemResumo('Total estimado do financiamento',fmt(custoFin))}
+                </div>
+                <div class="rounded-xl bg-slate-800/60 border border-slate-700 p-4">
+                  <p class="text-xs text-slate-400">Diferença nominal estimada</p>
+                  <p class="text-xl sm:text-2xl font-bold text-emerald-300 mt-1">${diffText}</p>
+                  <p class="text-sm text-slate-300 mt-1">${diffLabel}.</p>
+                </div>
+                <details class="group border-t border-slate-700 pt-3">
+                  <summary class="cursor-pointer text-sm font-medium text-emerald-300 py-2">Ver composição e detalhes da simulação</summary>
+                  <div class="pt-2 text-sm space-y-1">
+                    ${detalheResumo('Crédito líquido após lance embutido',fmt(creditoLiquido))}
+                    ${detalheResumo('Administração ('+fmtPct(taxaAdmPct)+')',fmt(totalAdm))}
+                    ${detalheResumo('Fundo de reserva ('+fmtPct(reservaPct)+')',fmt(totalReserva))}
+                    ${detalheResumo('Seguro estimado do consórcio',fmt(totalSeguro))}
+                    ${detalheResumo('Composição nominal do plano',fmt(totalPlano))}
+                    ${detalheResumo('Meses antes da contemplação hipotética',String(mesesAntes))}
+                    ${detalheResumo('Parcelas pagas até a contemplação hipotética',fmt(pagoAntes))}
+                    ${detalheResumo('Lance próprio aplicado',fmt(lanceProprioAplicado))}
+                    ${detalheResumo('Lance embutido aplicado',fmt(embutidoAplicado))}
+                    <p class="text-slate-300 py-2">${reducaoText}</p>
+                    ${detalheResumo('Financiamento '+sistema.toUpperCase()+' — entrada',fmt(valorEntrada))}
+                    ${detalheResumo('Saldo financiado (inclui encargos financiados)',fmt(custosFin.saldoFinanciado))}
+                    ${detalheResumo('Total das parcelas do financiamento',fmt(totalParcelasFin))}
+                    <p class="text-xs text-slate-400 pt-2">Encargos detalhados no quadro do financiamento.</p>
+                    ${aviso.length?`<p class="text-amber-200 pt-2"><strong>Atenção:</strong> ${aviso.join(' • ')}</p>`:''}
+                  </div>
+                </details>
+                <p class="text-xs text-slate-400">A comparação não equivale a prazos, disponibilidade imediata ou poder de compra idênticos. A contemplação não é garantida.</p>
+              </div>`;
             document.getElementById('textoDiferencas').innerHTML=resumo;
             // Mantém a área antiga de investimento oculta: projeções de valorização/aluguel não são retorno garantido.
             document.getElementById('blocoExplicacaoInvestimento').style.display='none';
@@ -1262,7 +1351,7 @@
         const historicoIndices={};
         async function consultarIndices(){
           document.getElementById('statusIndice').textContent='Consultando dados oficiais...';
-          const codigos=['192','433','189'];
+          const codigos=['192','433'];
           const resultados=await Promise.allSettled(codigos.map(async codigo=>{
             const r=await fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.'+codigo+'/dados/ultimos/12?formato=json',{cache:'no-store'});
             if(!r.ok)throw Error('Falha de consulta');
@@ -1292,45 +1381,110 @@
           if(vinculado)horizonte.value=Math.max(1,Math.min(240,Math.floor(num('prazoConsorcio',240))));
           calcularIndice();
         }
+        // Cálculo compartilhado: mesma composição financeira da matriz imobiliária.
+        function calcularParcelasTabela(credito,prazo,admPct,reservaPct,seguroMensalPct,plano){
+          const totalAdm=credito*admPct/100;
+          const totalReserva=credito*reservaPct/100;
+          const totalSeguro=(credito+totalAdm+totalReserva)*(seguroMensalPct/100)*prazo;
+          const totalPlano=credito+totalAdm+totalReserva+totalSeguro;
+          const mesesAntecipacao=plano?.mesesAntecipacao||0;
+          const antecipacao=mesesAntecipacao?credito*plano.antecipacao/100:0;
+          const mensal=(totalPlano-antecipacao)/prazo;
+          const reducao=plano?.reducao?((credito+totalAdm+totalReserva)/prazo*(1-plano.reducao)+totalSeguro/prazo-antecipacao/prazo):mensal;
+          return {mensal:reducao,primeira:reducao+(mesesAntecipacao?antecipacao/mesesAntecipacao:0),mesesAntecipacao,totalPlano,antecipacao};
+        }
+        function preencherPlanosPatrimoniais(){
+          const sel=document.getElementById('planoPatrimonial');if(!sel)return;
+          const anterior=sel.value;
+          sel.replaceChildren();
+          for(const [chave,plano] of Object.entries(tabelaPlanos.imovel)){
+            const opt=document.createElement('option');opt.value=chave;opt.textContent=plano.nome;sel.appendChild(opt);
+          }
+          if(tabelaPlanos.imovel[anterior])sel.value=anterior;
+          else if(tabelaPlanos.imovel.gamma)sel.value='gamma';
+        }
+        function indicePrazoComercial(plano,prazo){
+          if(!plano||!Number.isFinite(prazo)||prazo<Math.min(...plano.prazos)||prazo>Math.max(...plano.prazos))return -1;
+          return plano.prazos.reduce((melhor,p,i)=>Math.abs(p-prazo)<Math.abs(plano.prazos[melhor]-prazo)||(Math.abs(p-prazo)===Math.abs(plano.prazos[melhor]-prazo)&&p>plano.prazos[melhor])?i:melhor,0);
+        }
         function calcularIndice(){
           const out=document.getElementById('resultadoIndice');
           const raw=document.getElementById('taxaOficial').value;
           const taxa=raw===''?NaN:Number(raw.replace(',','.'));
           const valor=parseMoeda(document.getElementById('credito').value);
-          const horizonte=document.getElementById('anosIndice');
           const vinculado=document.getElementById('vincularPrazoPatrimonial').checked;
+          const horizonte=document.getElementById('anosIndice');
           const meses=Math.max(1,Math.min(240,Math.floor(vinculado?num('prazoConsorcio',240):num('anosIndice',180))));
           if(vinculado)horizonte.value=meses;
           const campoRetirada=document.getElementById('mesRetiradaIndice');
           campoRetirada.max=String(meses);
           const retirada=Math.max(1,Math.min(meses,Math.floor(num('mesRetiradaIndice',Math.min(120,meses)))));
           const valorizacao=num('valorizacaoIndice',4);
-          if(!Number.isFinite(taxa)||taxa<=-100||valorizacao<=-100||valor<=0){out.textContent='Aguardando índice oficial ou taxa manual válida.';window.propostaIndice='';return;}
-          const projetar=(prazo)=>({
-            carta:valor*Math.pow(1+taxa/100,prazo/12),
-            imovel:valor*Math.pow(1+valorizacao/100,prazo/12)
-          });
-          const antes=projetar(retirada);
-          const final=projetar(meses);
+          const chavePlano=document.getElementById('planoPatrimonial').value;
+          const plano=tabelaPlanos.imovel[chavePlano];
+          const prazoCons=Math.max(1,Math.floor(num('prazoConsorcio',240)));
+          const indicePrazo=indicePrazoComercial(plano,prazoCons);
+          const valido=!!plano&&indicePrazo>=0;
+          if(document.getElementById('produto').value==='investimento'){
+            document.getElementById('taxaAdmAnual').value=valido?plano.adm[indicePrazo]:'';
+            document.getElementById('fundoReservaPct').value=2.5;
+            document.getElementById('seguroMensalPct').value=0.03;
+          }
+          const calculo=valido?calcularParcelasTabela(valor,prazoCons,plano.adm[indicePrazo],2.5,0.03,plano):null;
+          const parcela=calculo?.mensal||0;
+          const detalhe=document.getElementById('resumoTabelaPatrimonial');
+          detalhe.textContent=valido
+            ? plano.nome+' · '+prazoCons+' meses'+(plano.prazos[indicePrazo]!==prazoCons?' (taxa de referência: '+plano.prazos[indicePrazo]+' meses)':'')+' · taxa adm. total '+plano.adm[indicePrazo]+'% · reserva 2,5% · seguro estimado 0,03% a.m.'
+            : 'Prazo não disponível nesta tabela. Selecione um prazo comercial válido: '+(plano?.prazos.join(', ')||'—')+'.';
+          const aluguel=Math.max(0,num('aluguelPatrimonial',0));
+          const vacancia=Math.max(0,Math.min(100,num('vacanciaPatrimonial',10)))/100;
+          const despesas=Math.max(0,num('despesasPatrimoniais',0));
+          if(!valido){out.textContent='Selecione um prazo válido para a tabela imobiliária escolhida.';window.propostaIndice='';return;}
+          if(!Number.isFinite(valorizacao)||valorizacao<=-100||valor<=0){out.textContent='Informe crédito e valorização válidos.';window.propostaIndice='';return;}
+          const projetar=(prazo)=>valor*Math.pow(1+valorizacao/100,prazo/12);
+          const imovelAquisicao=projetar(retirada);
+          const imovelFinal=projetar(meses);
+          const mesesAluguel=Math.max(0,meses-retirada);
+          const aluguelLiquidoMensal=aluguel*(1-vacancia)-despesas;
+          const rendaAcumulada=aluguelLiquidoMensal*mesesAluguel;
+          const mesesComAntecipacao=Math.min(meses,calculo.mesesAntecipacao);
+          const desembolso=parcela*meses+mesesComAntecipacao*(calculo.primeira-parcela);
+          const obrigacoesRestantes=parcela*Math.max(0,prazoCons-meses)+Math.max(0,calculo.mesesAntecipacao-meses)*(calculo.primeira-parcela);
+          const patrimonioLiquidoEstimado=imovelFinal-obrigacoesRestantes;
+          const cartaCorrigida=Number.isFinite(taxa)&&taxa>-100?valor*Math.pow(1+taxa/100,meses/12):null;
           out.replaceChildren();
-          const titulo=document.createElement('p');
-          titulo.textContent='Comparação ilustrativa: mês '+retirada+' versus vencimento no mês '+meses+'.';
-          out.appendChild(titulo);
+          const titulo=document.createElement('h3');titulo.className='font-semibold text-emerald-300';titulo.textContent='Evolução patrimonial ilustrativa';out.appendChild(titulo);
           const linhas=[
-            ['Carta inicial',fmt(valor)],
-            ['Carta corrigida no mês '+retirada+' (hipótese)',fmt(antes.carta)],
-            ['Carta corrigida no mês '+meses+' (hipótese)',fmt(final.carta)],
-            ['Imóvel projetado no mês '+retirada,fmt(antes.imovel)],
-            ['Imóvel projetado no mês '+meses,fmt(final.imovel)],
-            ['Diferença nominal da carta entre os períodos',fmt(final.carta-antes.carta)]
+            ['Crédito inicial',fmt(valor)],
+            ['Imóvel estimado no mês '+retirada,fmt(imovelAquisicao)],
+            ['Imóvel estimado no mês '+meses,fmt(imovelFinal)],
+            [calculo.mesesAntecipacao>1?'1ª à '+calculo.mesesAntecipacao+'ª parcela':calculo.mesesAntecipacao===1?'1ª parcela':'Parcela mensal',fmt(calculo.primeira)],
+            [calculo.mesesAntecipacao>1?(calculo.mesesAntecipacao+1)+'ª parcela em diante':calculo.mesesAntecipacao===1?'Demais parcelas':'Parcela mensal',fmt(parcela)],
+            ['Desembolso estimado em parcelas até o mês '+meses,fmt(desembolso)],
+            ['Obrigações futuras estimadas após o horizonte',fmt(obrigacoesRestantes)],
+            ['Patrimônio líquido estimado (valor do imóvel menos parcelas futuras)',fmt(patrimonioLiquidoEstimado)],
+            ['Aluguel líquido mensal estimado',fmt(aluguelLiquidoMensal)],
+            ['Renda acumulada de aluguel após aquisição',fmt(rendaAcumulada)],
+            ['Carta corrigida no mês '+meses,cartaCorrigida!==null?fmt(cartaCorrigida):'Selecione índice disponível ou taxa manual']
           ];
           for(const [rotulo,quantia] of linhas){
-            const p=document.createElement('p');p.textContent=rotulo+': '+quantia;out.appendChild(p);
+            const p=document.createElement('div');p.className='flex flex-wrap justify-between gap-2 border-b border-slate-700 py-2';
+            const l=document.createElement('span');l.className='text-slate-300';l.textContent=rotulo;
+            const v=document.createElement('strong');v.textContent=quantia;p.append(l,v);out.appendChild(p);
           }
-          const aviso=document.createElement('p');
-          aviso.textContent='Os valores representam hipóteses de correção do crédito e valorização do imóvel, não saldo disponível para saque ou resgate antecipado. A utilização do crédito depende de contemplação e das regras contratuais. Não representam rendimento líquido: custos, parcelas e obrigações não foram deduzidos.';
+          const grafico=document.createElement('div');grafico.className='space-y-2 pt-2';
+          const maior=Math.max(valor,imovelAquisicao,imovelFinal,1);
+          for(const [nome,v] of [['Hoje',valor],['Aquisição (hipótese)',imovelAquisicao],['Final',imovelFinal]]){
+            const rotulo=document.createElement('p');rotulo.className='text-xs';rotulo.textContent=nome+' — '+fmt(v);
+            const trilho=document.createElement('div');trilho.className='h-3 bg-slate-700 rounded overflow-hidden';
+            const barra=document.createElement('div');barra.className='h-full bg-emerald-500 rounded';barra.style.width=(100*v/maior).toFixed(2)+'%';
+            trilho.appendChild(barra);grafico.append(rotulo,trilho);
+          }
+          out.appendChild(grafico);
+          const aviso=document.createElement('p');aviso.className='text-xs text-amber-200 pt-2';
+          aviso.textContent='A aquisição no mês indicado é apenas um cenário, não uma previsão de contemplação. Patrimônio líquido é simplificado: não considera impostos, dívidas adicionais, lances, despesas de aquisição, custos de venda ou reajustes das parcelas. Aluguel pode variar e ser negativo após despesas. O reajuste da carta não é lucro.';
           out.appendChild(aviso);
-          window.propostaIndice='Projeção patrimonial ilustrativa\nConsultor: '+consultorAtual.nome+'\nCarta inicial: '+fmt(valor)+'\nMês '+retirada+': carta corrigida '+fmt(antes.carta)+', imóvel projetado '+fmt(antes.imovel)+'\nMês '+meses+': carta corrigida '+fmt(final.carta)+', imóvel projetado '+fmt(final.imovel)+'\nValores hipotéticos, não disponíveis automaticamente para saque ou resgate. Sem custos e obrigações deduzidos.';
+          window.propostaIndice='Planejamento patrimonial imobiliário ilustrativo\nConsultor: '+consultorAtual.nome+'\nCrédito: '+fmt(valor)+'\nAquisição hipotética: mês '+retirada+'\nImóvel projetado no mês '+meses+': '+fmt(imovelFinal)+'\nAluguel líquido mensal estimado: '+fmt(aluguelLiquidoMensal)+'\nRenda de aluguel acumulada estimada: '+fmt(rendaAcumulada)+'\nProjeção não garante contemplação ou rentabilidade. Valores não incluem todos os custos.';
         }
 
         // Taxas totais por prazo, conforme tabelas comerciais Unifisa fornecidas.
@@ -1396,7 +1550,7 @@
           const produto=document.getElementById('produto').value;
           const sel=document.getElementById('planoUnifisa');
           const anterior=sel.value;
-          const planos=tabelaPlanos[produto]||{};
+          const planos=tabelaPlanos[produto==='investimento'?'imovel':produto]||{};
           // Em automóveis leves, somente planos próprios da categoria.
           const permitidosAuto=new Set(['alphaPlus','betha','gamma','gamma30']);
           sel.replaceChildren();
@@ -1418,6 +1572,12 @@
         document.addEventListener('DOMContentLoaded',preencherOpcoesTabela);
         function aplicarTabelaUnifisa(){
           const produto=document.getElementById('produto').value;
+          if(produto==='investimento'){
+            const principal=document.getElementById('planoUnifisa'),patrimonial=document.getElementById('planoPatrimonial');
+            if(document.activeElement===principal&&tabelaPlanos.imovel[principal.value])patrimonial.value=principal.value;
+            if(tabelaPlanos.imovel[patrimonial.value])principal.value=patrimonial.value;
+            calcularIndice();return;
+          }
           const plano=tabelaPlanos[produto]?.[document.getElementById('planoUnifisa').value];
           const detalhe=document.getElementById('detalheUnifisa');
           if(!plano){detalhe.textContent='Selecione uma tabela para preencher a taxa administrativa automaticamente; crédito e prazo permanecem manuais.';calcular();return;}
@@ -1428,7 +1588,7 @@
           const limitePower=credito<100000?80:credito<150000?100:120;
           const prazosElegiveis=plano.power?plano.prazos.filter(p=>p<=limitePower):plano.prazos;
           if(document.activeElement===document.getElementById('planoUnifisa')
-             && !prazosElegiveis.includes(Number(campoPrazo.value))
+             && (plano.power?!prazosElegiveis.includes(Number(campoPrazo.value)):indicePrazoComercial(plano,Number(campoPrazo.value))<0)
              && (!plano.power||(credito>=70000&&credito<=300000))
              && prazosElegiveis.length){
             campoPrazo.value=prazosElegiveis[0];
@@ -1440,7 +1600,7 @@
             calcular();return;
           }
           // Correspondência exata com o prazo comercial; não presumir taxas para prazos não tabelados.
-          const i=plano.prazos.indexOf(prazo);
+          const i=plano.power?plano.prazos.indexOf(prazo):indicePrazoComercial(plano,prazo);
           if(i<0){
             detalhe.textContent='O prazo informado não consta na tabela '+plano.nome+'. Ajuste o prazo para um prazo comercial válido; a taxa anterior não será aplicada automaticamente.';
             document.getElementById('taxaAdmAnual').value='';
@@ -1465,7 +1625,7 @@
             const opcoes=prazosElegiveis.slice().sort((a,b)=>a-b);
             detalhe.textContent='Prazos disponíveis para este crédito: '+opcoes.join(', ')+' meses. Você pode escolher qualquer um desses prazos; a taxa e a antecipação serão recalculadas automaticamente. Condições sujeitas à confirmação do grupo.';
           }else{
-            detalhe.replaceChildren(); // Os valores ficam apenas no resumo financeiro, evitando duplicidade.
+            detalhe.textContent=plano.prazos[i]!==prazo?'Taxa de referência do prazo tabelado de '+plano.prazos[i]+' meses; confirme condições do grupo.':'';
           }
           calcular();
         }
@@ -1608,12 +1768,12 @@
           const q=new URLSearchParams(window.location.search);
           consultorAtual=validarConsultor(consultorPadrao.nome,consultorPadrao.numero);
           const d=consultorAtual;
-          document.getElementById('nomeMarca').textContent='SORAIA MELLO';
+          const papel=(d.nome===consultorPadrao.nome&&d.numero===consultorPadrao.numero)?'Gerente — Unifisa':'Consultor';
+          document.getElementById('papelRodape').textContent=papel;
           document.getElementById('nomeCabecalho').textContent=d.nome;
           document.getElementById('nomeRodape').textContent=d.nome;
           document.getElementById('telefoneCabecalho').textContent=d.formatado;
-          document.getElementById('telefoneRodape').textContent=d.formatado;
-          document.getElementById('whatsappNav').href='https://wa.me/'+d.numero+'?text='+encodeURIComponent('Olá, '+d.nome+'! Gostaria de conversar sobre consórcio.');
+          document.getElementById('telefoneRodape').textContent=d.formatado;document.getElementById('whatsappRodape').href='https://wa.me/'+d.numero;document.getElementById('fotoRodape').hidden=true;
           document.getElementById('whatsappCabecalho').href='https://wa.me/'+d.numero+'?text='+encodeURIComponent('Olá! Gostaria de saber mais sobre consórcio.');
           document.getElementById('instagramRodape').hidden=true;
           document.title='Leal Finanças | '+d.nome+' — Consórcio e Financiamento';
@@ -1625,6 +1785,7 @@
             aplicarConsultor();
             atualizarOpcoesReduzida();
             mudarProduto();
+            const produtoPortal=new URLSearchParams(location.search).get("produto"); if(produtoPortal) abrirSolucao(produtoPortal);
             // Evento de seleção configurado diretamente no campo.
             for(const id of ['credito','prazoConsorcio']){
                 const el=document.getElementById(id);
@@ -1636,6 +1797,12 @@
             document.getElementById('prazoConsorcio').addEventListener('input',sincronizarPrazoPatrimonial);
             document.getElementById('vincularPrazoPatrimonial').addEventListener('change',sincronizarPrazoPatrimonial);
             document.getElementById('mesRetiradaIndice').addEventListener('input',calcularIndice);
+            preencherPlanosPatrimoniais();
+            document.getElementById('planoPatrimonial').addEventListener('change',()=>{if(document.getElementById('produto').value==='investimento')document.getElementById('planoUnifisa').value=document.getElementById('planoPatrimonial').value;calcularIndice();});
+            if(document.getElementById('produto').value==='investimento')aplicarTabelaUnifisa();
+            document.getElementById('cenarioPatrimonial').addEventListener('change',function(){if(this.value!=='manual')document.getElementById('valorizacaoIndice').value=this.value;calcularIndice();});
+            document.getElementById('valorizacaoIndice').addEventListener('input',function(){document.getElementById('cenarioPatrimonial').value='manual';calcularIndice();});
+            ['aluguelPatrimonial','vacanciaPatrimonial','despesasPatrimoniais','anosIndice'].forEach(id=>document.getElementById(id).addEventListener('input',calcularIndice));
             consultarIndices();
             const atualizarCustosEPagamentos=()=>{
                 if(document.getElementById('encargosAutomaticosFin').checked)aplicarEncargosAutomaticosFinanciamento();
@@ -1730,10 +1897,11 @@
 <div class="fl-disclaimer">
   Simulação matemática ilustrativa em valores nominais e sem projeção de reajustes futuros do crédito ou das parcelas. A taxa de administração e o fundo de reserva devem ser informados como percentuais totais do plano, conforme proposta/contrato; o seguro foi simplificado como percentual mensal fixo sobre o crédito mais administração e fundo de reserva, sem reajustes futuros. A forma de aplicação do lance, a ordem de amortização, os limites de lance embutido, a parcela reduzida, os índices de correção, seguros, tarifas e demais encargos variam conforme grupo e contrato. A contemplação no mês escolhido é apenas uma hipótese matemática, nunca uma promessa. No financiamento, a taxa informada não substitui o CET; seguros, tarifas, tributos e demais custos podem alterar o resultado. Este simulador não substitui proposta oficial, regulamento ou análise da administradora/instituição financeira.
 </div>
-<footer class="fl-footer">
-  <strong><span id="nomeRodape">Soraia Mello - Gerente</span> | Gerente — Unifisa</strong><br>
-  Atendimento: <span id="telefoneRodape">(11) 99929-7191</span><span id="instagramRodape"></span>
-</footer>
+<footer class="fl-footer leal-footer">
+<div class="leal-footer-inner"><div class="leal-signature"><span id="fotoRodape" hidden></span><div><strong id="nomeRodape">Soraia Mello - Gerente</strong><span id="papelRodape">Gerente — Unifisa</span><small>Planejamento financeiro e patrimonial</small></div></div>
+<p>Estratégia financeira para pessoas, empresas e patrimônio.</p>
+<div class="leal-footer-actions"><a id="whatsappRodape" href="https://wa.me/5511999297191" target="_blank" rel="noopener noreferrer"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 15L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4-1.1l-.4-.2-2.7.7.7-2.7-.3-.4A8 8 0 1 1 12 20zm4.5-6.1-1.7-.8c-.2-.1-.4-.1-.6.2l-.8 1c-.1.2-.3.2-.5.1-1.4-.6-2.5-1.6-3.2-2.9-.2-.3 0-.4.1-.5l.5-.6c.1-.2.2-.3.1-.5l-.8-1.9c-.1-.3-.3-.4-.5-.4h-.5c-.2 0-.5.1-.7.4-.7.7-1 1.5-.7 2.5.4 1.6 1.6 3.1 3.1 4.3 1.4 1.1 3.5 2.1 4.8 1.7.7-.2 1.4-.7 1.6-1.3.2-.6.2-1.1.1-1.2z"/></svg>WhatsApp <span id="telefoneRodape">(11) 99929-7191</span></a><span id="instagramRodape" hidden></span></div>
+<div class="leal-footer-brand"><strong>LEAL FINANÇAS</strong><small>Planejamento · Estratégia · Patrimônio</small><small>© 2026 Leal Finanças</small></div></div></footer>
 
 <script>
   let eventoInstalacaoPWA=null;
