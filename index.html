@@ -1565,12 +1565,12 @@
         }
         function atualizarTabelaUnifisa(){
           preencherOpcoesTabela();
-          aplicarTabelaUnifisa();
+          aplicarTabelaUnifisa(true);
         }
         // Preenche os planos assim que o HTML estiver pronto, independentemente de
         // consultas externas ou de outras rotinas executadas no carregamento.
         document.addEventListener('DOMContentLoaded',preencherOpcoesTabela);
-        function aplicarTabelaUnifisa(){
+        function aplicarTabelaUnifisa(selecaoPlano=false){
           const produto=document.getElementById('produto').value;
           if(produto==='investimento'){
             const principal=document.getElementById('planoUnifisa'),patrimonial=document.getElementById('planoPatrimonial');
@@ -1587,7 +1587,7 @@
           // para o valor do crédito, evitando deixar a taxa em branco.
           const limitePower=credito<100000?80:credito<150000?100:120;
           const prazosElegiveis=plano.power?plano.prazos.filter(p=>p<=limitePower):plano.prazos;
-          if(document.activeElement===document.getElementById('planoUnifisa')
+          if((selecaoPlano===true||document.activeElement===document.getElementById('planoUnifisa'))
              && (plano.power?!prazosElegiveis.includes(Number(campoPrazo.value)):indicePrazoComercial(plano,Number(campoPrazo.value))<0)
              && (!plano.power||(credito>=70000&&credito<=300000))
              && prazosElegiveis.length){
@@ -1623,7 +1623,7 @@
           // escolher qualquer prazo menor que conste na tabela comercial.
           if(plano.power){
             const opcoes=prazosElegiveis.slice().sort((a,b)=>a-b);
-            detalhe.textContent='Prazos disponíveis para este crédito: '+opcoes.join(', ')+' meses. Você pode escolher qualquer um desses prazos; a taxa e a antecipação serão recalculadas automaticamente. Condições sujeitas à confirmação do grupo.';
+            detalhe.textContent='Taxa administrativa total: '+adm.toLocaleString('pt-BR')+'%. Prazos disponíveis para este crédito: '+opcoes.join(', ')+' meses. Você pode escolher qualquer um desses prazos; a taxa e a antecipação serão recalculadas automaticamente. Condições sujeitas à confirmação do grupo.';
           }else{
             detalhe.textContent=plano.prazos[i]!==prazo?'Taxa de referência do prazo tabelado de '+plano.prazos[i]+' meses; confirme condições do grupo.':'';
           }
