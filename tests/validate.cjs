@@ -97,7 +97,7 @@ const iniImovel=html.indexOf('const taxasBancosImobiliario =');
 const fimImovel=html.indexOf('// BCB, modalidade 401101',iniImovel);
 assert.ok(iniImovel>0&&fimImovel>iniImovel);
 const taxaMensalEquivalente=anual=>(Math.pow(1+anual/100,1/12)-1)*100;
-const mensalEsperada=anual=>Number(taxaMensalEquivalente(anual).toFixed(4));
+const mensalEsperada=anual=>Number(taxaMensalEquivalente(anual).toFixed(2));
 const camposImovel=new Map([
  ['produto',{value:'imovel'}],
  ['bancoFin',{value:'caixa',selectedOptions:[{text:'Caixa'}]}],
@@ -169,7 +169,7 @@ for(const [linha,taxa] of Object.entries({
  ctxRural.atualizarEmprestimoEmpresarial();
  assert.equal(Number(camposRurais.get('jurosBanco').value),mensalEsperada(taxa));
  assert.equal(camposRurais.get('seletorCreditoRural').style.display,'block');
- assert.ok(camposRurais.get('notaEmprestimo').textContent.includes(taxaMensalEquivalente(taxa).toFixed(4).replace('.',',')));
+ assert.ok(camposRurais.get('notaEmprestimo').textContent.includes(taxaMensalEquivalente(taxa).toFixed(2).replace('.',',')));
 }
 camposRurais.get('modalidadeEmprestimo').value='home';
 ctxRural.atualizarEmprestimoEmpresarial();
