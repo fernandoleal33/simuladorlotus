@@ -381,7 +381,7 @@
                         </div>
                         <div>
                             <label id="rotuloJurosBanco" class="block text-xs font-medium text-slate-300 mb-1">Juros mensais utilizados nesta comparação (% a.m.)</label>
-                            <input type="number" id="jurosBanco" value="0.6418" min="0" max="100" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                            <input type="number" id="jurosBanco" value="0.64" min="0" max="100" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
                             <p class="text-[10px] text-slate-400 mt-0.5" id="txtTipoFinanciamento">Taxa de referência editável. O CET pode incluir TR, seguros, tarifas e outros encargos.</p>
                             <label class="flex items-start gap-2 text-xs text-slate-200 mt-3"><input type="checkbox" id="ajustarTaxaCenario" checked class="mt-0.5"> Ajustar taxa automaticamente por entrada e prazo (cenário ilustrativo, não cotação bancária)</label>
                             <p id="explicacaoTaxaCenario" class="text-xs text-amber-200 mt-2" role="status" aria-live="polite">Ajuste estimado. Confirme condições, elegibilidade e CET com o banco.</p>
@@ -669,8 +669,8 @@
             const ajuste = ajustarTaxaPorCenario(produto,entrada,meses);
             const taxa = Math.max(0,base+ajuste);
             taxaBaseSelecionada = base;
-            campo.value=taxaMensalEquivalente(taxa).toFixed(4);
-            nota.textContent = 'Estimativa ilustrativa: referência '+taxaMensalEquivalente(base).toFixed(4)+'% a.m.; após ajuste ilustrativo por entrada/prazo = '+taxaMensalEquivalente(taxa).toFixed(4)+'% a.m. Não é oferta, política oficial ou CET.';
+            campo.value=taxaMensalEquivalente(taxa).toFixed(2);
+            nota.textContent = 'Estimativa ilustrativa: referência '+taxaMensalEquivalente(base).toFixed(2)+'% a.m.; após ajuste ilustrativo por entrada/prazo = '+taxaMensalEquivalente(taxa).toFixed(2)+'% a.m. Não é oferta, política oficial ou CET.';
         }
         function selecionarBanco() {
             const banco=document.getElementById('bancoFin').value;
@@ -685,7 +685,7 @@
                 taxaBaseSelecionada=null;
                 nota.textContent='Taxa informada por você. Confirme juros, TR, encargos e CET na proposta.';
             }else{
-                campo.value=taxaMensalEquivalente(taxa).toFixed(4);
+                campo.value=taxaMensalEquivalente(taxa).toFixed(2);
                 taxaBaseSelecionada=taxa;
                 nota.textContent='BCB, outubro/2026: taxa média de mercado por banco (903201), parte fixa + TR futura. Referência, não oferta nem CET.';
             }
@@ -717,7 +717,7 @@
                 document.getElementById('ajustarTaxaCenario').checked=false;
                 nota.textContent='Taxa personalizada: preencha a taxa efetiva de proposta real e confira o CET.';
             }else{
-                campo.value=taxaMensalEquivalente(taxasBancosAuto[banco]).toFixed(4);
+                campo.value=taxaMensalEquivalente(taxasBancosAuto[banco]).toFixed(2);
                 taxaBaseSelecionada=taxasBancosAuto[banco];
                 if(['luxo','moto'].includes(produto))document.getElementById('ajustarTaxaCenario').checked=false;
                 nota.textContent=produto==='moto'?'Referência BCB de veículos PF em geral, não taxa específica de motocicletas. Informe a taxa da proposta e confira o CET.':produto==='luxo'
@@ -743,7 +743,7 @@
             const nome=sel.options[sel.selectedIndex]?.textContent||'Instituição selecionada';
             document.getElementById('ajustarTaxaCenario').checked=false;
             if(produto==='servicos'){
-                if(sel.value!=='manual')document.getElementById('jurosBanco').value=taxaMensalEquivalente(taxasEmprestimoPessoal[sel.value]).toFixed(4);
+                if(sel.value!=='manual')document.getElementById('jurosBanco').value=taxaMensalEquivalente(taxasEmprestimoPessoal[sel.value]).toFixed(2);
                 document.getElementById('notaBancoEspecial').textContent=sel.value==='manual'?'Informe a taxa efetiva mensal da proposta; encargos separados somente se não incluídos na taxa.':'BCB: crédito pessoal não consignado PF, 10 a 16/11/2026. Média com encargos incluídos, não proposta individual. Para evitar duplicidade, não somar IOF e tarifas novamente à referência.';
                 aplicarEncargosAutomaticosFinanciamento();atualizarVisibilidadeEncargosFinanciamento();calcular();return;
             }
@@ -754,7 +754,7 @@
             };
             const ref=referencias[produto];
             const taxa=sel.value==='bb'&&produto!=='embarcacao'?ref.finame:ref.geral;
-            document.getElementById('jurosBanco').value=taxaMensalEquivalente(taxa).toFixed(4);
+            document.getElementById('jurosBanco').value=taxaMensalEquivalente(taxa).toFixed(2);
             document.getElementById('notaBancoEspecial').textContent=
                 'HIPÓTESE ILUSTRATIVA — NÃO é taxa verificada do banco. '+
                 (sel.value==='manual'?'Referência editável. ':nome+': sem cotação específica confirmada. ')+
@@ -812,8 +812,8 @@
             if(modo==='rural'){
                 const campoLinha=document.getElementById('linhaCreditoRural');
                 const linha=linhasCreditoRural[campoLinha.value]||linhasCreditoRural.pronamp;
-                campo.value=taxaMensalEquivalente(linha.taxa).toFixed(4);
-                nota.textContent='Plano Safra 2026/2027 — '+linha.nome+': referência '+taxaMensalEquivalente(linha.taxa).toFixed(4).replace('.',',')+'% a.m. da LINHA, não cotação de banco. Depende de enquadramento, finalidade e disponibilidade. Carência, indexadores, seguros e CET devem ser confirmados na proposta.';
+                campo.value=taxaMensalEquivalente(linha.taxa).toFixed(2);
+                nota.textContent='Plano Safra 2026/2027 — '+linha.nome+': referência '+taxaMensalEquivalente(linha.taxa).toFixed(2).replace('.',',')+'% a.m. da LINHA, não cotação de banco. Depende de enquadramento, finalidade e disponibilidade. Carência, indexadores, seguros e CET devem ser confirmados na proposta.';
             }else{
                 const dados={
                     home:{taxa:18.16,nota:'HIPÓTESE ilustrativa: 1,40% a.m., NÃO é taxa média verificada para Home Equity. Confirmar garantia, indexadores, encargos e CET.'},
@@ -821,7 +821,7 @@
                     pronampe:{taxa:19.75,nota:'Pronampe: TETO de referência Selic + adicional legal, equivalente a 1,5133% a.m. Pode variar; não é oferta nem CET. Verifique as condições e o prazo máximo de 72 meses.'}
                 };
                 const referencia=dados[modo]||dados.home;
-                campo.value=taxaMensalEquivalente(referencia.taxa).toFixed(4);
+                campo.value=taxaMensalEquivalente(referencia.taxa).toFixed(2);
                 nota.textContent=referencia.nota;
             }
             if(modo==='pronampe'&&Number(document.getElementById('prazoFin').value)>72)document.getElementById('prazoFin').value=72;
@@ -865,7 +865,7 @@
                 maquinario:{pc:100,pf:96,credito:'200.000,00',adm:26,reserva:2.5,juros:14,entrada:20,mes:12},
                 luxo:{pc:100,pf:72,credito:'200.000,00',adm:26,reserva:2.5,juros:15.5,entrada:30,mes:12},
                 embarcacao:{pc:100,pf:84,credito:'250.000,00',adm:26,reserva:2.5,juros:15,entrada:20,mes:12},
-                servicos:{pc:36,pf:48,credito:'30.000,00',adm:26,reserva:2.5,juros:3.370000,entrada:0,mes:6},
+                servicos:{pc:36,pf:48,credito:'30.000,00',adm:26,reserva:2.5,juros:3.37,entrada:0,mes:6},
                 capital_giro:{pc:60,pf:48,credito:'100.000,00',adm:26,reserva:2.5,juros:22,entrada:0,mes:6},
                 investimento:{pc:180,pf:180,credito:'500.000,00',adm:26,reserva:2.5,juros:11.5,entrada:20,mes:6}
             };
@@ -893,7 +893,7 @@
             document.getElementById('taxaAdmAnual').value=p.adm;
             document.getElementById('fundoReservaPct').value=['imovel','auto','moto','pesados','maquinario','luxo','embarcacao'].includes(prod)?2.5:p.reserva;
             document.getElementById('seguroMensalPct').value=0;
-            document.getElementById('jurosBanco').value=prod==='servicos'?p.juros:taxaMensalEquivalente(p.juros).toFixed(4);
+            document.getElementById('jurosBanco').value=prod==='servicos'?p.juros:taxaMensalEquivalente(p.juros).toFixed(2);
             document.getElementById('entradaPct').value=['capital_giro','servicos'].includes(prod)?0:p.entrada;
             document.getElementById('blocoEntradaBanco').style.display=['capital_giro','servicos'].includes(prod)?'none':'block';
             if(prod==='imovel'){
