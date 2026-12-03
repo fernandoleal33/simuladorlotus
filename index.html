@@ -380,7 +380,7 @@
                             <p id="notaBancoEspecial" class="text-xs text-amber-200 mt-1" role="status">HIPÓTESE ILUSTRATIVA: sem taxa verificada do banco. Informe a taxa anual da proposta.</p>
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Juros anuais utilizados nesta comparação (%)</label>
+                            <label id="rotuloJurosBanco" class="block text-xs font-medium text-slate-300 mb-1">Juros anuais utilizados nesta comparação (%)</label>
                             <input type="number" id="jurosBanco" value="7.98" min="0" max="100" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
                             <p class="text-[10px] text-slate-400 mt-0.5" id="txtTipoFinanciamento">Taxa de referência editável. O CET pode incluir TR, seguros, tarifas e outros encargos.</p>
                             <label class="flex items-start gap-2 text-xs text-slate-200 mt-3"><input type="checkbox" id="ajustarTaxaCenario" checked class="mt-0.5"> Ajustar taxa automaticamente por entrada e prazo (cenário ilustrativo, não cotação bancária)</label>
@@ -742,8 +742,8 @@
             const nome=sel.options[sel.selectedIndex]?.textContent||'Instituição selecionada';
             document.getElementById('ajustarTaxaCenario').checked=false;
             if(produto==='servicos'){
-                if(sel.value!=='manual')document.getElementById('jurosBanco').value=taxasEmprestimoPessoal[sel.value].toFixed(2);
-                document.getElementById('notaBancoEspecial').textContent=sel.value==='manual'?'Informe a taxa efetiva anual da proposta; encargos separados somente se não incluídos na taxa.':'BCB: crédito pessoal não consignado PF, 10 a 16/11/2026. Média com encargos incluídos, não proposta individual. Para evitar duplicidade, não somar IOF e tarifas novamente à referência.';
+                if(sel.value!=='manual')document.getElementById('jurosBanco').value=((Math.pow(1+taxasEmprestimoPessoal[sel.value]/100,1/12)-1)*100).toFixed(2);
+                document.getElementById('notaBancoEspecial').textContent=sel.value==='manual'?'Informe a taxa efetiva mensal da proposta; encargos separados somente se não incluídos na taxa.':'BCB: crédito pessoal não consignado PF, 10 a 16/11/2026. Média com encargos incluídos, não proposta individual. Para evitar duplicidade, não somar IOF e tarifas novamente à referência.';
                 aplicarEncargosAutomaticosFinanciamento();atualizarVisibilidadeEncargosFinanciamento();calcular();return;
             }
             const referencias={
@@ -864,13 +864,16 @@
                 maquinario:{pc:100,pf:96,credito:'200.000,00',adm:15,reserva:2.5,juros:14,entrada:20,mes:12},
                 luxo:{pc:100,pf:72,credito:'200.000,00',adm:15,reserva:2.5,juros:15.5,entrada:30,mes:12},
                 embarcacao:{pc:100,pf:84,credito:'250.000,00',adm:18,reserva:2.5,juros:15,entrada:20,mes:12},
-                servicos:{pc:48,pf:48,credito:'30.000,00',adm:18,reserva:2,juros:48.86,entrada:0,mes:6},
+                servicos:{pc:48,pf:48,credito:'30.000,00',adm:18,reserva:2,juros:3.370000,entrada:0,mes:6},
                 capital_giro:{pc:60,pf:48,credito:'100.000,00',adm:18,reserva:2,juros:22,entrada:0,mes:6},
                 investimento:{pc:180,pf:180,credito:'500.000,00',adm:18,reserva:2,juros:11.5,entrada:20,mes:6}
             };
             // Atualizar o menu imediatamente, antes de qualquer cálculo ou chamada externa.
             preencherOpcoesTabela();
             const p = presets[prod] || presets.imovel;
+            document.getElementById('rotuloJurosBanco').textContent=prod==='servicos'?'Juros mensais utilizados nesta comparação (% a.m.)':'Juros anuais utilizados nesta comparação (% a.a.)';
+            document.getElementById('ajustarTaxaCenario').closest('label').style.display=prod==='servicos'?'none':'';
+            document.getElementById('explicacaoTaxaCenario').nextElementSibling.style.display=prod==='servicos'?'none':'';
             document.getElementById('tituloParametrosFin').textContent=prod==='servicos'?'Parâmetros de empréstimo pessoal':'Parâmetros de financiamento bancário';
             if(prod==='servicos')document.getElementById('sistemaFin').value='price';
             const avisosPorProduto={
@@ -1241,7 +1244,8 @@
             const valorEntradaPct=produto==='servicos'?0:Math.max(0,Math.min(100,num('entradaPct',0)));
             const valorEntrada=credito*valorEntradaPct/100;
             const principalFin=Math.max(0,credito-valorEntrada);
-            const jurosAA=Math.max(0,num('jurosBanco',0));
+            const jurosInformados=Math.max(0,num('jurosBanco',0));
+            const jurosAA=produto==='servicos'?(Math.pow(1+jurosInformados/100,12)-1)*100:jurosInformados;
             const sistema=document.getElementById('sistemaFin').value;
             const custosFin=calcularEncargosFinanciamento(produto,principalFin,jurosAA,prazoFin,sistema);
             const fin=calcularFinanciamento(custosFin.saldoFinanciado,jurosAA,prazoFin,sistema,0);
@@ -1689,6 +1693,7 @@
             if(modo==='simulacao'){
               calcular();
               url.searchParams.set('sim','1');
+              if(document.getElementById('produto').value==='servicos')url.searchParams.set('jurosUnidade','mensal');
               url.searchParams.set('produto',document.getElementById('produto').value);
               for(const id of CAMPOS_LINK_SIMULACAO){
                 const el=document.getElementById(id);
@@ -1743,7 +1748,8 @@
           produto.value=valorProduto;
           mudarProduto();
           const restaurar=(id)=>{
-            const valor=q.get('s_'+id);
+            let valor=q.get('s_'+id);
+            if(id==='jurosBanco'&&valorProduto==='servicos'&&valor!==null&&q.get('jurosUnidade')!=='mensal'&&Number.isFinite(Number(valor)))valor=String((Math.pow(1+Math.max(0,Number(valor))/100,1/12)-1)*100);
             if(valor===null||valor.length>80)return;
             const el=document.getElementById(id);
             if(!el)return;
