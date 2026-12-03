@@ -801,9 +801,12 @@
             cooperativa:{taxa:12.00,nome:'Prodecoop / Procap-Agro'},
             renovagro:{taxa:8.50,nome:'RenovAgro Ambiental / Pastagens'}
         };
+        function jurosEmUnidadeAnual(produto,modo){return produto==='imovel'||(produto==='capital_giro'&&['home','rural','pronampe'].includes(modo));}
         function atualizarEmprestimoEmpresarial(){
             if(document.getElementById('produto').value!=='capital_giro')return;
             const modo=document.getElementById('modalidadeEmprestimo').value;
+            const anual=jurosEmUnidadeAnual('capital_giro',modo);
+            document.getElementById('rotuloJurosBanco').textContent=anual?'Juros anuais utilizados nesta comparação (% a.a.)':'Juros mensais utilizados nesta comparação (% a.m.)';
             const campo=document.getElementById('jurosBanco');
             const nota=document.getElementById('notaEmprestimo');
             const blocoRural=document.getElementById('seletorCreditoRural');
@@ -813,16 +816,16 @@
             if(modo==='rural'){
                 const campoLinha=document.getElementById('linhaCreditoRural');
                 const linha=linhasCreditoRural[campoLinha.value]||linhasCreditoRural.pronamp;
-                campo.value=taxaMensalEquivalente(linha.taxa).toFixed(2);
-                nota.textContent='Plano Safra 2026/2027 — '+linha.nome+': referência '+taxaMensalEquivalente(linha.taxa).toFixed(2).replace('.',',')+'% a.m. da LINHA, não cotação de banco. Depende de enquadramento, finalidade e disponibilidade. Carência, indexadores, seguros e CET devem ser confirmados na proposta.';
+                campo.value=linha.taxa.toFixed(2);
+                nota.textContent='Plano Safra 2026/2027 — '+linha.nome+': referência '+linha.taxa.toFixed(2).replace('.',',')+'% a.a. da LINHA, não cotação de banco. Depende de enquadramento, finalidade e disponibilidade. Carência, indexadores, seguros e CET devem ser confirmados na proposta.';
             }else{
                 const dados={
-                    home:{taxa:18.16,nota:'HIPÓTESE ilustrativa: 1,40% a.m., NÃO é taxa média verificada para Home Equity. Confirmar garantia, indexadores, encargos e CET.'},
+                    home:{taxa:18.16,nota:'HIPÓTESE ilustrativa: 18,16% a.a., NÃO é taxa média verificada para Home Equity. Confirmar garantia, indexadores, encargos e CET.'},
                     veiculo:{taxa:23.87,nota:'HIPÓTESE ilustrativa: 1,80% a.m., NÃO é taxa média verificada para refinanciamento de veículos. Confirmar garantias e CET.'},
-                    pronampe:{taxa:19.75,nota:'Pronampe: TETO de referência Selic + adicional legal, equivalente a 1,5133% a.m. Pode variar; não é oferta nem CET. Verifique as condições e o prazo máximo de 72 meses.'}
+                    pronampe:{taxa:19.75,nota:'Pronampe: TETO de referência Selic + adicional legal, equivalente a 19,75% a.a. Pode variar; não é oferta nem CET. Verifique as condições e o prazo máximo de 72 meses.'}
                 };
                 const referencia=dados[modo]||dados.home;
-                campo.value=taxaMensalEquivalente(referencia.taxa).toFixed(2);
+                campo.value=(anual?referencia.taxa:taxaMensalEquivalente(referencia.taxa)).toFixed(2);
                 nota.textContent=referencia.nota;
             }
             if(modo==='pronampe'&&Number(document.getElementById('prazoFin').value)>72)document.getElementById('prazoFin').value=72;
@@ -1252,7 +1255,7 @@
             const valorEntrada=credito*valorEntradaPct/100;
             const principalFin=Math.max(0,credito-valorEntrada);
             const jurosInformados=Math.max(0,num('jurosBanco',0));
-            const jurosAA=produto==='imovel'?jurosInformados:(Math.pow(1+jurosInformados/100,12)-1)*100;
+            const jurosAA=jurosEmUnidadeAnual(produto,document.getElementById('modalidadeEmprestimo').value)?jurosInformados:(Math.pow(1+jurosInformados/100,12)-1)*100;
             const sistema=document.getElementById('sistemaFin').value;
             const custosFin=calcularEncargosFinanciamento(produto,principalFin,jurosAA,prazoFin,sistema);
             const fin=calcularFinanciamento(custosFin.saldoFinanciado,jurosAA,prazoFin,sistema,0);
@@ -1327,7 +1330,7 @@
             if(document.getElementById('planoUnifisa').value==='gamma12') aviso.push('Gamma 12: não foi localizada tabela própria no PDF oficial fornecido. Os valores não estão homologados.');
             if (credito<=0) aviso.push('Informe um valor de crédito maior que zero.');
             if(produto==='capital_giro'&&planoSelecionado)aviso.push('As tabelas imobiliárias e Power são referências para aquisição de ativos elegíveis. A simulação não representa aprovação ou liberação automática de capital de giro; confirme finalidade, garantias e regulamento.');
-            if(produto==='capital_giro'&&jurosAA===0)aviso.push('A taxa do empréstimo ainda não foi informada. Comparação não deve ser usada até inserir a taxa efetiva mensal da proposta.');
+            if(produto==='capital_giro'&&jurosAA===0)aviso.push('A taxa do empréstimo ainda não foi informada. Comparação não deve ser usada até inserir a taxa efetiva da proposta na unidade indicada.');
             if (lancePretendido>saldoAntesLance+0.01) aviso.push('O lance informado supera o saldo estimado após as parcelas anteriores; o simulador limitou o abatimento ao saldo disponível.');
             if (lanceEmbutido>credito*0.30+0.01) aviso.push('Confirme o limite de lance embutido permitido no regulamento do grupo.');
             if (mesesDepois===0 && lanceAplicado>0) aviso.push('A contemplação foi simulada no último mês; não há parcelas posteriores para redistribuir.');
@@ -1706,7 +1709,7 @@
             if(modo==='simulacao'){
               calcular();
               url.searchParams.set('sim','1');
-              url.searchParams.set('jurosUnidade',document.getElementById('produto').value==='imovel'?'anual':'mensal');
+              url.searchParams.set('jurosUnidade',jurosEmUnidadeAnual(document.getElementById('produto').value,document.getElementById('modalidadeEmprestimo').value)?'anual':'mensal');
               url.searchParams.set('produto',document.getElementById('produto').value);
               for(const id of CAMPOS_LINK_SIMULACAO){
                 const el=document.getElementById(id);
@@ -1762,7 +1765,7 @@
           mudarProduto();
           const restaurar=(id)=>{
             let valor=q.get('s_'+id);
-            if(id==='jurosBanco'&&valor!==null&&Number.isFinite(Number(valor))){const mensal=q.get('jurosUnidade')==='mensal';if(valorProduto==='imovel'&&mensal)valor=String(((Math.pow(1+Math.max(0,Number(valor))/100,12)-1)*100).toFixed(2));else if(valorProduto!=='imovel'&&!mensal)valor=String(taxaMensalEquivalente(Number(valor)).toFixed(2));}
+            if(id==='jurosBanco'&&valor!==null&&Number.isFinite(Number(valor))){const mensal=q.get('jurosUnidade')==='mensal';const anual=jurosEmUnidadeAnual(valorProduto,q.get('s_modalidadeEmprestimo')||document.getElementById('modalidadeEmprestimo').value);if(anual&&mensal)valor=String(((Math.pow(1+Math.max(0,Number(valor))/100,12)-1)*100).toFixed(2));else if(!anual&&!mensal)valor=String(taxaMensalEquivalente(Number(valor)).toFixed(2));}
             if(valor===null||valor.length>80)return;
             const el=document.getElementById(id);
             if(!el)return;
