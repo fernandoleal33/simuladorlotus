@@ -312,7 +312,7 @@
 
                      <!-- Financiamento Bancário Section -->
                     <div class="pt-2 border-t border-slate-700 space-y-3">
-                        <h3 class="text-xs font-semibold text-red-400 uppercase">Parâmetros de Financiamento Bancário</h3>
+                        <h3 id="tituloParametrosFin" class="text-xs font-semibold text-red-400 uppercase">Parâmetros de Financiamento Bancário</h3>
                         <div id="blocoEntradaBanco">
                             <label class="block text-xs font-medium text-slate-300 mb-1">Valor de entrada (% do bem)</label>
                             <input type="number" id="entradaPct" value="20" min="0" max="80" step="5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
@@ -729,7 +729,9 @@
         }
         // Instituições de referência por segmento. Não atribuir taxas bancárias
         // sem fonte específica: operações PJ, FINAME e náuticas variam por proposta.
+        const taxasEmprestimoPessoal={"safra":21.28,"inter":23.19,"c6":39.39,"caixa":41.86,"santander":48.86,"bb":54.1};
         const bancosEspeciais={
+            servicos:[['santander','Santander'],['bb','Banco do Brasil'],['caixa','Caixa'],['inter','Inter'],['c6','C6 Bank'],['safra','Safra'],['manual','Personalizar taxa']],
             pesados:[['manual','Personalizar / outra instituição'],['bb','Banco do Brasil / FINAME'],['bradesco','Bradesco'],['santander','Santander'],['itau','Itaú'],['volvo','Banco Volvo'],['scania','Banco Scania'],['mercedes','Banco Mercedes-Benz']],
             maquinario:[['manual','Personalizar / outra instituição'],['bb','Banco do Brasil / FINAME'],['bradesco','Bradesco'],['santander','Santander'],['itau','Itaú'],['sicredi','Sicredi'],['sicoob','Sicoob']],
             embarcacao:[['manual','Personalizar / outra instituição'],['bb','Banco do Brasil (sob consulta)'],['bradesco','Bradesco (sob consulta)'],['santander','Santander (sob consulta)'],['itau','Itaú (sob consulta)']]
@@ -739,6 +741,11 @@
             const sel=document.getElementById('bancoEspecial');
             const nome=sel.options[sel.selectedIndex]?.textContent||'Instituição selecionada';
             document.getElementById('ajustarTaxaCenario').checked=false;
+            if(produto==='servicos'){
+                if(sel.value!=='manual')document.getElementById('jurosBanco').value=taxasEmprestimoPessoal[sel.value].toFixed(2);
+                document.getElementById('notaBancoEspecial').textContent=sel.value==='manual'?'Informe a taxa efetiva anual da proposta; encargos separados somente se não incluídos na taxa.':'BCB: crédito pessoal não consignado PF, 10 a 16/11/2026. Média com encargos incluídos, não proposta individual. Para evitar duplicidade, não somar IOF e tarifas novamente à referência.';
+                aplicarEncargosAutomaticosFinanciamento();calcular();return;
+            }
             const referencias={
                 pesados:{geral:16.10,finame:18.76,origem:'16,10% a.a. para pesados e 18,76% a.a. para FINAME são HIPÓTESES, não taxas verificadas do banco. FINAME combina componentes financeiros e custos do agente.'},
                 maquinario:{geral:18.76,finame:18.76,origem:'18,76% a.a. para maquinários/FINAME é HIPÓTESE de comparação, não média verificada para a instituição.'},
@@ -857,20 +864,22 @@
                 maquinario:{pc:100,pf:96,credito:'200.000,00',adm:15,reserva:2.5,juros:14,entrada:20,mes:12},
                 luxo:{pc:100,pf:72,credito:'200.000,00',adm:15,reserva:2.5,juros:15.5,entrada:30,mes:12},
                 embarcacao:{pc:100,pf:84,credito:'250.000,00',adm:18,reserva:2.5,juros:15,entrada:20,mes:12},
-                servicos:{pc:48,pf:48,credito:'30.000,00',adm:18,reserva:2,juros:17,entrada:20,mes:6},
+                servicos:{pc:48,pf:48,credito:'30.000,00',adm:18,reserva:2,juros:48.86,entrada:0,mes:6},
                 capital_giro:{pc:60,pf:48,credito:'100.000,00',adm:18,reserva:2,juros:22,entrada:0,mes:6},
                 investimento:{pc:180,pf:180,credito:'500.000,00',adm:18,reserva:2,juros:11.5,entrada:20,mes:6}
             };
             // Atualizar o menu imediatamente, antes de qualquer cálculo ou chamada externa.
             preencherOpcoesTabela();
             const p = presets[prod] || presets.imovel;
+            document.getElementById('tituloParametrosFin').textContent=prod==='servicos'?'Parâmetros de empréstimo pessoal':'Parâmetros de financiamento bancário';
+            if(prod==='servicos')document.getElementById('sistemaFin').value='price';
             const avisosPorProduto={
                 moto:'Taxa inicial de motos é HIPÓTESE de simulação, não média verificada específica de banco. Confira a proposta e CET.',
                 luxo:'Bancos exibem médias de veículos PF em geral; NÃO são taxas validadas para veículos de luxo. Confirme proposta e CET.',
                 pesados:'Taxa inicial de pesados é HIPÓTESE ilustrativa, não média bancária específica verificada. Confirme CET, condições e garantias.',
                 maquinario:'Taxa inicial de maquinários é HIPÓTESE ilustrativa, não média bancária verificada. Em FINAME, confira remuneração do agente.',
                 embarcacao:'Taxa inicial náutica é HIPÓTESE ilustrativa, não média bancária verificada. Confirme proposta e CET.',
-                servicos:'Taxa inicial de serviços/eletrônicos é HIPÓTESE ilustrativa, não referência bancária verificada para essa modalidade.',
+                servicos:'Empréstimo pessoal não consignado PF, sem entrada. Referências BCB editáveis; confirme a proposta.',
                 capital_giro:'Selecione a modalidade. Taxas de empréstimos com garantia são hipóteses; taxas rurais dependem da linha e do enquadramento.'
             };
             document.getElementById('txtTipoFinanciamento').textContent=avisosPorProduto[prod]||'Taxa editável. As médias de referência não são CET e podem excluir indexadores, seguros, tarifas e demais encargos.';
@@ -881,8 +890,8 @@
             document.getElementById('fundoReservaPct').value=['imovel','auto','moto','pesados','maquinario','luxo','embarcacao'].includes(prod)?2.5:p.reserva;
             document.getElementById('seguroMensalPct').value=0;
             document.getElementById('jurosBanco').value=p.juros;
-            document.getElementById('entradaPct').value=prod==='capital_giro'?0:p.entrada;
-            document.getElementById('blocoEntradaBanco').style.display=prod==='capital_giro'?'none':'block';
+            document.getElementById('entradaPct').value=['capital_giro','servicos'].includes(prod)?0:p.entrada;
+            document.getElementById('blocoEntradaBanco').style.display=['capital_giro','servicos'].includes(prod)?'none':'block';
             if(prod==='imovel'){
                 document.getElementById('tipoImovelFin').value='residencial';
                 document.getElementById('ajustarTaxaCenario').checked=false;
@@ -948,12 +957,17 @@
             }
             const banco=produto==='imovel'?porId('bancoFin').value:
                 ['auto','luxo','moto'].includes(produto)?porId('bancoAuto').value:
-                ['pesados','maquinario','embarcacao'].includes(produto)?porId('bancoEspecial').value:'manual';
+                ['pesados','maquinario','embarcacao','servicos'].includes(produto)?porId('bancoEspecial').value:'manual';
             const credito=Math.max(0,parseMoeda(porId('credito').value));
             const entrada=Math.max(0,Math.min(100,num('entradaPct',0)));
             const principal=Math.max(0,credito*(1-entrada/100));
             for(const id of CAMPOS_ENCARGOS_FIN)porId(id).value='0';
             let explicacao='';
+            if(produto==='servicos'){
+                porId('iofModoFin').value=banco==='manual'?'auto_pf':'isento';
+                porId('notaBaseEncargosFin').textContent=banco==='manual'?'IOF PF estimado; demais encargos dependem da proposta.':'Encargos já incorporados à média BCB; sem acréscimo separado para evitar dupla contagem. Não significa isenção tributária.';
+                return;
+            }
             if(produto==='imovel'){
                 const tipo=porId('tipoImovelFin').value;
                 const perfil=REFERENCIAS_DESPESAS_POR_BANCO.imovel[banco];
@@ -1223,7 +1237,7 @@
             // saldo efetivo podem exigir recálculo pelo regulamento do grupo.
             const totalParcelasCons= pagoAntes + Math.min(saldoDepoisLance,parcelaPos*prazoRestante); // última parcela pode ser menor no abatimento por prazo
             const desembolsoCons=totalParcelasCons+lanceProprioAplicado;
-            const valorEntradaPct=Math.max(0,Math.min(100,num('entradaPct',0)));
+            const valorEntradaPct=produto==='servicos'?0:Math.max(0,Math.min(100,num('entradaPct',0)));
             const valorEntrada=credito*valorEntradaPct/100;
             const principalFin=Math.max(0,credito-valorEntrada);
             const jurosAA=Math.max(0,num('jurosBanco',0));
@@ -1284,7 +1298,7 @@
             if(prazoPlanoValido&&credito>0)desenharGraficoComparativo(desembolsoCons,custoFin,prazoCons,prazoFin,valorEntrada,mesCont,parcelaReduzida,adicionalInicial,mesesTaxaAntecipada,parcelaPos,lanceProprioAplicado,sistema,custosFin.saldoFinanciado,jurosAA,custosFin.pagoAVista,custosFin.encargosMensais);
             else {document.getElementById('graficoComparativo').replaceChildren();document.getElementById('graficoComparativoResumo').textContent='Ajuste o crédito ou prazo para exibir a comparação.';}
             
-            document.getElementById('divSubTituloFin').textContent=produto==='capital_giro'?`Empréstimo empresarial (${sistema.toUpperCase()})`:`Financiamento (${sistema.toUpperCase()})`;
+            document.getElementById('divSubTituloFin').textContent=produto==='servicos'?`Empréstimo pessoal (${sistema.toUpperCase()})`:produto==='capital_giro'?`Empréstimo empresarial (${sistema.toUpperCase()})`:`Financiamento (${sistema.toUpperCase()})`;
             document.getElementById('cardTitle1').textContent='Diferença estimada de desembolso';
             document.getElementById('cardTitle2').textContent='Crédito líquido no consórcio';
             document.getElementById('cardTitle3').textContent='Efeito estimado do lance';
