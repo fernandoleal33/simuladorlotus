@@ -143,6 +143,7 @@ const fimRural=html.indexOf('function alternarVitrine(indice)',inicioRural);
 assert.ok(inicioRural>0&&fimRural>inicioRural);
 let recalculosRurais=0;
 const camposRurais=new Map([
+ ['rotuloJurosBanco',{textContent:''}],
  ['produto',{value:'capital_giro'}],
  ['modalidadeEmprestimo',{value:'rural'}],
  ['linhaCreditoRural',{value:'pronamp'}],
@@ -167,18 +168,18 @@ for(const [linha,taxa] of Object.entries({
 })){
  camposRurais.get('linhaCreditoRural').value=linha;
  ctxRural.atualizarEmprestimoEmpresarial();
- assert.equal(Number(camposRurais.get('jurosBanco').value),mensalEsperada(taxa));
+ assert.equal(Number(camposRurais.get('jurosBanco').value),taxa);
  assert.equal(camposRurais.get('seletorCreditoRural').style.display,'block');
- assert.ok(camposRurais.get('notaEmprestimo').textContent.includes(taxaMensalEquivalente(taxa).toFixed(2).replace('.',',')));
+ assert.ok(camposRurais.get('notaEmprestimo').textContent.includes(taxa.toFixed(2).replace('.',',')));
 }
 camposRurais.get('modalidadeEmprestimo').value='home';
 ctxRural.atualizarEmprestimoEmpresarial();
 assert.equal(camposRurais.get('seletorCreditoRural').style.display,'none');
-assert.equal(Number(camposRurais.get('jurosBanco').value),mensalEsperada(18.16));
+assert.equal(Number(camposRurais.get('jurosBanco').value),18.16);
 assert.match(camposRurais.get('notaEmprestimo').textContent,/HIPÓTESE/);
 camposRurais.get('modalidadeEmprestimo').value='pronampe';
 ctxRural.atualizarEmprestimoEmpresarial();
-assert.equal(Number(camposRurais.get('jurosBanco').value),mensalEsperada(19.75));
+assert.equal(Number(camposRurais.get('jurosBanco').value),19.75);
 assert.equal(Number(camposRurais.get('prazoFin').value),72);
 // Veículos de luxo mostram média PF genérica sem ajuste automático; automóveis aceitam Safra.
 const inicioAuto=html.indexOf('const taxasBancosAuto =');
