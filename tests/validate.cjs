@@ -391,6 +391,7 @@ const inicioLink=html.indexOf('const CAMPOS_LINK_SIMULACAO =');
 const fimLink=html.indexOf('function aplicarConsultor(){',inicioLink);
 assert.ok(inicioLink>0&&fimLink>inicioLink,'Funções de compartilhamento não encontradas');
 const camposLink=new Map([
+ ['modalidadeEmprestimo',{value:'home',tagName:'SELECT',options:[{value:'home'},{value:'rural'},{value:'pronampe'},{value:'veiculo'}]}],
  ['nomeGerador',{value:'Fernando Leal'}],
  ['telefoneGerador',{value:'(11) 94677-2843'}],
  ['tipoLinkGerador',{value:'simulacao',tagName:'SELECT',options:[{value:'simulacao'},{value:'simulador'}]}],
@@ -432,6 +433,7 @@ const ambienteCompartilhamento=vm.createContext({
  aplicarEncargosAutomaticosFinanciamento:()=>{},
  validarConsultor:validarConsultorReal
 });
+vm.runInContext(html.match(/function jurosEmUnidadeAnual\(produto,modo\)\{[^}]+\}/)[0],ambienteCompartilhamento);
 vm.runInContext(html.slice(inicioLink,fimLink),ambienteCompartilhamento);
 const linkOriginal=ambienteCompartilhamento.gerarLinkCompartilhamento();
 const enderecoGerado=new URL(linkOriginal);
