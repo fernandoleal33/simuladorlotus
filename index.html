@@ -362,7 +362,7 @@
                             <p class="text-xs text-slate-400">IOF e despesas estimados quando houver dados; confirme incidência e CET na proposta.</p>
                         </div>
                         <div id="blocoBancoAuto" style="display:none;">
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Banco / referência de taxa para automóveis</label>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Banco / instituição financeira</label>
                             <select id="bancoAuto" onchange="selecionarBancoAuto()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
                                 <option value="santander">Santander</option>
                                 <option value="itau">Itaú</option>
@@ -589,10 +589,13 @@
         function atualizarOpcoesReduzida() {
             const prod = document.getElementById('produto').value;
             const sel = document.getElementById('parcelaReduzida');
-            const opts = (prod === 'auto')
+            const opts = prod==='moto' ? [] : (prod === 'auto')
                 ? [['red30','Gamma 30% (paga 70% da parcela-base)']]
                 : [['red25','Reduzida 25% (paga 75% da parcela-base)'],['red50','Reduzida 50% (paga 50% da parcela-base)']];
             sel.innerHTML = '';
+            const reduzida=document.getElementById('ativarReduzida');
+            reduzida.disabled=prod==='moto';
+            if(prod==='moto'){reduzida.checked=false;document.getElementById('subBlocoReduzida').style.display='none';}
             opts.forEach(([value,label]) => { const o=document.createElement('option'); o.value=value; o.textContent=label; sel.appendChild(o); });
         }
         function toggleReduzida() {
@@ -849,7 +852,7 @@
             const presets = {
                 imovel:{pc:200,pf:360,credito:'300.000,00',adm:20,reserva:2,juros:11.5,entrada:20,mes:12},
                 auto:{pc:60,pf:60,credito:'70.000,00',adm:15,reserva:2,juros:15.5,entrada:30,mes:6},
-                moto:{pc:60,pf:48,credito:'25.000,00',adm:18,reserva:2,juros:18,entrada:20,mes:6},
+                moto:{pc:36,pf:48,credito:'25.000,00',adm:18,reserva:2,juros:18,entrada:20,mes:6},
                 pesados:{pc:120,pf:96,credito:'450.000,00',adm:18,reserva:2,juros:14,entrada:20,mes:18},
                 maquinario:{pc:100,pf:96,credito:'200.000,00',adm:15,reserva:2.5,juros:14,entrada:20,mes:12},
                 luxo:{pc:100,pf:72,credito:'200.000,00',adm:15,reserva:2.5,juros:15.5,entrada:30,mes:12},
@@ -884,7 +887,7 @@
                 document.getElementById('tipoImovelFin').value='residencial';
                 document.getElementById('ajustarTaxaCenario').checked=false;
             }
-            if(prod==='moto'){document.getElementById('bancoAuto').value='manual';document.getElementById('ajustarTaxaCenario').checked=false;}
+            if(prod==='moto'){document.getElementById('bancoAuto').value='santander';document.getElementById('ajustarTaxaCenario').checked=false;}
             atualizarBancoPorProduto(prod);
             prepararEncargosFinanciamento();
             atualizarTaxaCenario();
