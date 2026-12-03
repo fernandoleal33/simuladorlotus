@@ -242,7 +242,7 @@
 
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">Taxa de Administração Total do Plano (%)</label>
-                        <input type="number" id="taxaAdmAnual" value="20" min="0" max="100" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+                        <input type="number" id="taxaAdmAnual" value="26" min="0" max="100" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
@@ -589,13 +589,13 @@
         function atualizarOpcoesReduzida() {
             const prod = document.getElementById('produto').value;
             const sel = document.getElementById('parcelaReduzida');
-            const opts = prod==='moto' ? [] : (prod === 'auto')
+            const opts = ['moto','servicos'].includes(prod) ? [] : (prod === 'auto')
                 ? [['red30','Gamma 30% (paga 70% da parcela-base)']]
                 : [['red25','Reduzida 25% (paga 75% da parcela-base)'],['red50','Reduzida 50% (paga 50% da parcela-base)']];
             sel.innerHTML = '';
             const reduzida=document.getElementById('ativarReduzida');
-            reduzida.disabled=prod==='moto';
-            if(prod==='moto'){reduzida.checked=false;document.getElementById('subBlocoReduzida').style.display='none';}
+            reduzida.disabled=['moto','servicos'].includes(prod);
+            if(['moto','servicos'].includes(prod)){reduzida.checked=false;document.getElementById('subBlocoReduzida').style.display='none';}
             opts.forEach(([value,label]) => { const o=document.createElement('option'); o.value=value; o.textContent=label; sel.appendChild(o); });
         }
         function toggleReduzida() {
@@ -749,7 +749,12 @@
             const referencias={
                 pesados:{geral:16.10,finame:18.76,origem:'16,10% a.a. para pesados e 18,76% a.a. para FINAME são HIPÓTESES, não taxas verificadas do banco. FINAME combina componentes financeiros e custos do agente.'},
                 maquinario:{geral:18.76,finame:18.76,origem:'18,76% a.a. para maquinários/FINAME é HIPÓTESE de comparação, não média verificada para a instituição.'},
-                embarcacao:{geral:15.00,finame:15.00,origem:'15,00% a.a. para embarcações é HIPÓTESE de cenário, não média bancária verificada.'}
+                servicos:{
+            alpha:{nome:'Alpha',prazos:[36,24,12],adm:[22,18,14],antecipacao:2,mesesAntecipacao:1,nota:'Tabela Serviços Alpha (p. 109); crédito R$ 10.000 a R$ 30.000, IPCA.'},
+            betha:{nome:'Betha',prazos:[36,24,12],adm:[23,19,15],antecipacao:1,mesesAntecipacao:1,nota:'Tabela Serviços Betha (p. 110); crédito R$ 10.000 a R$ 30.000, IPCA.'},
+            gamma:{nome:'Gamma',prazos:[36,24,12],adm:[24,20,16],antecipacao:0,mesesAntecipacao:0,nota:'Tabela Serviços Gamma (p. 111); crédito R$ 10.000 a R$ 30.000, IPCA.'}
+          },
+          embarcacao:{geral:15.00,finame:15.00,origem:'15,00% a.a. para embarcações é HIPÓTESE de cenário, não média bancária verificada.'}
             };
             const ref=referencias[produto];
             const taxa=sel.value==='bb'&&produto!=='embarcacao'?ref.finame:ref.geral;
@@ -857,16 +862,16 @@
         function mudarProduto() {
             const prod = document.getElementById('produto').value;
             const presets = {
-                imovel:{pc:200,pf:360,credito:'300.000,00',adm:20,reserva:2,juros:11.5,entrada:20,mes:12},
-                auto:{pc:60,pf:60,credito:'70.000,00',adm:15,reserva:2,juros:15.5,entrada:30,mes:6},
-                moto:{pc:36,pf:48,credito:'25.000,00',adm:18,reserva:2,juros:18,entrada:20,mes:6},
-                pesados:{pc:120,pf:96,credito:'450.000,00',adm:18,reserva:2,juros:14,entrada:20,mes:18},
-                maquinario:{pc:100,pf:96,credito:'200.000,00',adm:15,reserva:2.5,juros:14,entrada:20,mes:12},
-                luxo:{pc:100,pf:72,credito:'200.000,00',adm:15,reserva:2.5,juros:15.5,entrada:30,mes:12},
-                embarcacao:{pc:100,pf:84,credito:'250.000,00',adm:18,reserva:2.5,juros:15,entrada:20,mes:12},
-                servicos:{pc:48,pf:48,credito:'30.000,00',adm:18,reserva:2,juros:3.370000,entrada:0,mes:6},
-                capital_giro:{pc:60,pf:48,credito:'100.000,00',adm:18,reserva:2,juros:22,entrada:0,mes:6},
-                investimento:{pc:180,pf:180,credito:'500.000,00',adm:18,reserva:2,juros:11.5,entrada:20,mes:6}
+                imovel:{pc:200,pf:360,credito:'300.000,00',adm:26,reserva:2.5,juros:11.5,entrada:20,mes:12},
+                auto:{pc:60,pf:60,credito:'70.000,00',adm:26,reserva:2.5,juros:15.5,entrada:30,mes:6},
+                moto:{pc:36,pf:48,credito:'25.000,00',adm:26,reserva:2.5,juros:18,entrada:20,mes:6},
+                pesados:{pc:120,pf:96,credito:'450.000,00',adm:26,reserva:2.5,juros:14,entrada:20,mes:18},
+                maquinario:{pc:100,pf:96,credito:'200.000,00',adm:26,reserva:2.5,juros:14,entrada:20,mes:12},
+                luxo:{pc:100,pf:72,credito:'200.000,00',adm:26,reserva:2.5,juros:15.5,entrada:30,mes:12},
+                embarcacao:{pc:100,pf:84,credito:'250.000,00',adm:26,reserva:2.5,juros:15,entrada:20,mes:12},
+                servicos:{pc:36,pf:48,credito:'30.000,00',adm:26,reserva:2.5,juros:3.370000,entrada:0,mes:6},
+                capital_giro:{pc:60,pf:48,credito:'100.000,00',adm:26,reserva:2.5,juros:22,entrada:0,mes:6},
+                investimento:{pc:180,pf:180,credito:'500.000,00',adm:26,reserva:2.5,juros:11.5,entrada:20,mes:6}
             };
             // Atualizar o menu imediatamente, antes de qualquer cálculo ou chamada externa.
             preencherOpcoesTabela();
@@ -1541,7 +1546,7 @@
             gamma30:{nome:'Gamma 30% — parcela reduzida (70% da base)',prazos:[100,80,60],adm:[20,18,16],antecipacao:0,mesesAntecipacao:0,reducao:0.7}
           },
           moto:{
-            alphaPlus:{nome:'Alpha Plus',prazos:[36,24],adm:[14,13],antecipacao:4,mesesAntecipacao:1,nota:'Tabela Motos Alpha Plus (p. 49).'},
+            alpha:{nome:'Alpha',prazos:[36,24],adm:[15,14],antecipacao:2,mesesAntecipacao:1,nota:'Tabela Motos Alpha (p. 50); faixa comercial R$ 10.000 a R$ 17.500.'},
             betha:{nome:'Betha',prazos:[36,24],adm:[16,15],antecipacao:1,mesesAntecipacao:1,nota:'Tabela Motos Betha (p. 51).'},
             gamma:{nome:'Gamma',prazos:[36,24],adm:[17,16],antecipacao:0,mesesAntecipacao:0,nota:'Tabela Motos Gamma (p. 52).'}
           },
@@ -1603,7 +1608,7 @@
           }
           const plano=tabelaPlanos[produto]?.[document.getElementById('planoUnifisa').value];
           const detalhe=document.getElementById('detalheUnifisa');
-          if(!plano){detalhe.textContent='Selecione uma tabela para preencher a taxa administrativa automaticamente; crédito e prazo permanecem manuais.';calcular();return;}
+          if(!plano){if(selecaoPlano===true||document.activeElement===document.getElementById('planoUnifisa'))document.getElementById('taxaAdmAnual').value=26;detalhe.textContent='Selecione uma tabela para preencher a taxa administrativa automaticamente; crédito e prazo permanecem manuais.';calcular();return;}
           const campoPrazo=document.getElementById('prazoConsorcio');
           const credito=parseMoeda(document.getElementById('credito').value);
           // Power: ao escolher a tabela, selecionar somente prazos permitidos
