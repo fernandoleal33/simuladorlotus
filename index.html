@@ -377,15 +377,15 @@
                         <div id="blocoBancoEspecial" style="display:none;">
                             <label class="block text-xs font-medium text-slate-300 mb-1">Instituição / linha de financiamento</label>
                             <select id="bancoEspecial" onchange="selecionarBancoEspecial()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white"></select>
-                            <p id="notaBancoEspecial" class="text-xs text-amber-200 mt-1" role="status">HIPÓTESE ILUSTRATIVA: sem taxa verificada do banco. Informe a taxa anual da proposta.</p>
+                            <p id="notaBancoEspecial" class="text-xs text-amber-200 mt-1" role="status">HIPÓTESE ILUSTRATIVA: sem taxa verificada do banco. Informe a taxa mensal da proposta.</p>
                         </div>
                         <div>
-                            <label id="rotuloJurosBanco" class="block text-xs font-medium text-slate-300 mb-1">Juros anuais utilizados nesta comparação (%)</label>
-                            <input type="number" id="jurosBanco" value="7.98" min="0" max="100" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                            <label id="rotuloJurosBanco" class="block text-xs font-medium text-slate-300 mb-1">Juros mensais utilizados nesta comparação (% a.m.)</label>
+                            <input type="number" id="jurosBanco" value="0.6418" min="0" max="100" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
                             <p class="text-[10px] text-slate-400 mt-0.5" id="txtTipoFinanciamento">Taxa de referência editável. O CET pode incluir TR, seguros, tarifas e outros encargos.</p>
                             <label class="flex items-start gap-2 text-xs text-slate-200 mt-3"><input type="checkbox" id="ajustarTaxaCenario" checked class="mt-0.5"> Ajustar taxa automaticamente por entrada e prazo (cenário ilustrativo, não cotação bancária)</label>
                             <p id="explicacaoTaxaCenario" class="text-xs text-amber-200 mt-2" role="status" aria-live="polite">Ajuste estimado. Confirme condições, elegibilidade e CET com o banco.</p>
-                            <p class="text-[10px] text-slate-400 mt-1">Desmarque para informar uma taxa efetiva anual obtida em proposta real. Os ajustes não representam regras oficiais dos bancos.</p>
+                            <p class="text-[10px] text-slate-400 mt-1">Desmarque para informar uma taxa efetiva mensal obtida em proposta real. Os ajustes não representam regras oficiais dos bancos.</p>
                         </div>
                         <!-- Cálculo automático interno de encargos; sem campos extras na interface. -->
                         <div id="blocoEncargosFinanciamento" hidden aria-hidden="true" style="display:none">
@@ -649,6 +649,7 @@
             const diferencaPrazo = (meses - referencia.prazo) / 12 * (produto === 'imovel' ? 0.08 : 0.35);
             return Math.max(-3, Math.min(3, diferencaEntrada + diferencaPrazo));
         }
+        function taxaMensalEquivalente(anual){return (Math.pow(1+Math.max(0,Number(anual))/100,1/12)-1)*100;}
         function atualizarTaxaCenario() {
             const produto = document.getElementById('produto').value;
             const banco = produto === 'imovel' ? document.getElementById('bancoFin').value : (['auto','luxo','moto'].includes(produto)) ? document.getElementById('bancoAuto').value : 'manual';
@@ -668,8 +669,8 @@
             const ajuste = ajustarTaxaPorCenario(produto,entrada,meses);
             const taxa = Math.max(0,base+ajuste);
             taxaBaseSelecionada = base;
-            campo.value = taxa.toFixed(2);
-            nota.textContent = 'Estimativa ilustrativa: referência '+base.toFixed(2)+'% a.a. '+(ajuste>=0?'+ ':'− ')+Math.abs(ajuste).toFixed(2)+' p.p. por entrada/prazo = '+taxa.toFixed(2)+'% a.a. Não é oferta, política oficial ou CET.';
+            campo.value=taxaMensalEquivalente(taxa).toFixed(4);
+            nota.textContent = 'Estimativa ilustrativa: referência '+taxaMensalEquivalente(base).toFixed(4)+'% a.m.; após ajuste ilustrativo por entrada/prazo = '+taxaMensalEquivalente(taxa).toFixed(4)+'% a.m. Não é oferta, política oficial ou CET.';
         }
         function selecionarBanco() {
             const banco=document.getElementById('bancoFin').value;
@@ -684,7 +685,7 @@
                 taxaBaseSelecionada=null;
                 nota.textContent='Taxa informada por você. Confirme juros, TR, encargos e CET na proposta.';
             }else{
-                campo.value=taxa.toFixed(2);
+                campo.value=taxaMensalEquivalente(taxa).toFixed(4);
                 taxaBaseSelecionada=taxa;
                 nota.textContent='BCB, outubro/2026: taxa média de mercado por banco (903201), parte fixa + TR futura. Referência, não oferta nem CET.';
             }
@@ -716,7 +717,7 @@
                 document.getElementById('ajustarTaxaCenario').checked=false;
                 nota.textContent='Taxa personalizada: preencha a taxa efetiva de proposta real e confira o CET.';
             }else{
-                campo.value=taxasBancosAuto[banco].toFixed(2);
+                campo.value=taxaMensalEquivalente(taxasBancosAuto[banco]).toFixed(4);
                 taxaBaseSelecionada=taxasBancosAuto[banco];
                 if(['luxo','moto'].includes(produto))document.getElementById('ajustarTaxaCenario').checked=false;
                 nota.textContent=produto==='moto'?'Referência BCB de veículos PF em geral, não taxa específica de motocicletas. Informe a taxa da proposta e confira o CET.':produto==='luxo'
@@ -742,18 +743,18 @@
             const nome=sel.options[sel.selectedIndex]?.textContent||'Instituição selecionada';
             document.getElementById('ajustarTaxaCenario').checked=false;
             if(produto==='servicos'){
-                if(sel.value!=='manual')document.getElementById('jurosBanco').value=((Math.pow(1+taxasEmprestimoPessoal[sel.value]/100,1/12)-1)*100).toFixed(2);
+                if(sel.value!=='manual')document.getElementById('jurosBanco').value=taxaMensalEquivalente(taxasEmprestimoPessoal[sel.value]).toFixed(4);
                 document.getElementById('notaBancoEspecial').textContent=sel.value==='manual'?'Informe a taxa efetiva mensal da proposta; encargos separados somente se não incluídos na taxa.':'BCB: crédito pessoal não consignado PF, 10 a 16/11/2026. Média com encargos incluídos, não proposta individual. Para evitar duplicidade, não somar IOF e tarifas novamente à referência.';
                 aplicarEncargosAutomaticosFinanciamento();atualizarVisibilidadeEncargosFinanciamento();calcular();return;
             }
             const referencias={
-                pesados:{geral:16.10,finame:18.76,origem:'16,10% a.a. para pesados e 18,76% a.a. para FINAME são HIPÓTESES, não taxas verificadas do banco. FINAME combina componentes financeiros e custos do agente.'},
-                maquinario:{geral:18.76,finame:18.76,origem:'18,76% a.a. para maquinários/FINAME é HIPÓTESE de comparação, não média verificada para a instituição.'},
-                embarcacao:{geral:15.00,finame:15.00,origem:'15,00% a.a. para embarcações é HIPÓTESE de cenário, não média bancária verificada.'}
+                pesados:{geral:16.10,finame:18.76,origem:'1,2518% a.m. para pesados e 1,4431% a.m. para FINAME são HIPÓTESES, não taxas verificadas do banco. FINAME combina componentes financeiros e custos do agente.'},
+                maquinario:{geral:18.76,finame:18.76,origem:'1,4431% a.m. para maquinários/FINAME é HIPÓTESE de comparação, não média verificada para a instituição.'},
+                embarcacao:{geral:15.00,finame:15.00,origem:'1,1715% a.m. para embarcações é HIPÓTESE de cenário, não média bancária verificada.'}
             };
             const ref=referencias[produto];
             const taxa=sel.value==='bb'&&produto!=='embarcacao'?ref.finame:ref.geral;
-            document.getElementById('jurosBanco').value=taxa.toFixed(2);
+            document.getElementById('jurosBanco').value=taxaMensalEquivalente(taxa).toFixed(4);
             document.getElementById('notaBancoEspecial').textContent=
                 'HIPÓTESE ILUSTRATIVA — NÃO é taxa verificada do banco. '+
                 (sel.value==='manual'?'Referência editável. ':nome+': sem cotação específica confirmada. ')+
@@ -811,16 +812,16 @@
             if(modo==='rural'){
                 const campoLinha=document.getElementById('linhaCreditoRural');
                 const linha=linhasCreditoRural[campoLinha.value]||linhasCreditoRural.pronamp;
-                campo.value=linha.taxa.toFixed(2);
-                nota.textContent='Plano Safra 2026/2027 — '+linha.nome+': referência '+linha.taxa.toFixed(2).replace('.',',')+'% a.a. da LINHA, não cotação de banco. Depende de enquadramento, finalidade e disponibilidade. Carência, indexadores, seguros e CET devem ser confirmados na proposta.';
+                campo.value=taxaMensalEquivalente(linha.taxa).toFixed(4);
+                nota.textContent='Plano Safra 2026/2027 — '+linha.nome+': referência '+taxaMensalEquivalente(linha.taxa).toFixed(4).replace('.',',')+'% a.m. da LINHA, não cotação de banco. Depende de enquadramento, finalidade e disponibilidade. Carência, indexadores, seguros e CET devem ser confirmados na proposta.';
             }else{
                 const dados={
-                    home:{taxa:18.16,nota:'HIPÓTESE ilustrativa: 1,40% a.m. (18,16% a.a. efetivos), NÃO é taxa média verificada para Home Equity. Confirmar garantia, indexadores, encargos e CET.'},
-                    veiculo:{taxa:23.87,nota:'HIPÓTESE ilustrativa: 1,80% a.m. (23,87% a.a. efetivos), NÃO é taxa média verificada para refinanciamento de veículos. Confirmar garantias e CET.'},
-                    pronampe:{taxa:19.75,nota:'Pronampe: TETO de referência Selic 13,75% (Copom 04/11/2026) + 6 p.p. = 19,75% a.a. Pode variar; não é oferta nem CET. Verifique as condições e o prazo máximo de 72 meses.'}
+                    home:{taxa:18.16,nota:'HIPÓTESE ilustrativa: 1,40% a.m., NÃO é taxa média verificada para Home Equity. Confirmar garantia, indexadores, encargos e CET.'},
+                    veiculo:{taxa:23.87,nota:'HIPÓTESE ilustrativa: 1,80% a.m., NÃO é taxa média verificada para refinanciamento de veículos. Confirmar garantias e CET.'},
+                    pronampe:{taxa:19.75,nota:'Pronampe: TETO de referência Selic + adicional legal, equivalente a 1,5133% a.m. Pode variar; não é oferta nem CET. Verifique as condições e o prazo máximo de 72 meses.'}
                 };
                 const referencia=dados[modo]||dados.home;
-                campo.value=referencia.taxa.toFixed(2);
+                campo.value=taxaMensalEquivalente(referencia.taxa).toFixed(4);
                 nota.textContent=referencia.nota;
             }
             if(modo==='pronampe'&&Number(document.getElementById('prazoFin').value)>72)document.getElementById('prazoFin').value=72;
@@ -871,7 +872,7 @@
             // Atualizar o menu imediatamente, antes de qualquer cálculo ou chamada externa.
             preencherOpcoesTabela();
             const p = presets[prod] || presets.imovel;
-            document.getElementById('rotuloJurosBanco').textContent=prod==='servicos'?'Juros mensais utilizados nesta comparação (% a.m.)':'Juros anuais utilizados nesta comparação (% a.a.)';
+            document.getElementById('rotuloJurosBanco').textContent='Juros mensais utilizados nesta comparação (% a.m.)';
             document.getElementById('ajustarTaxaCenario').closest('label').style.display=prod==='servicos'?'none':'';
             document.getElementById('explicacaoTaxaCenario').nextElementSibling.style.display=prod==='servicos'?'none':'';
             document.getElementById('tituloParametrosFin').textContent=prod==='servicos'?'Parâmetros de empréstimo pessoal':'Parâmetros de financiamento bancário';
@@ -892,7 +893,7 @@
             document.getElementById('taxaAdmAnual').value=p.adm;
             document.getElementById('fundoReservaPct').value=['imovel','auto','moto','pesados','maquinario','luxo','embarcacao'].includes(prod)?2.5:p.reserva;
             document.getElementById('seguroMensalPct').value=0;
-            document.getElementById('jurosBanco').value=p.juros;
+            document.getElementById('jurosBanco').value=prod==='servicos'?p.juros:taxaMensalEquivalente(p.juros).toFixed(4);
             document.getElementById('entradaPct').value=['capital_giro','servicos'].includes(prod)?0:p.entrada;
             document.getElementById('blocoEntradaBanco').style.display=['capital_giro','servicos'].includes(prod)?'none':'block';
             if(prod==='imovel'){
@@ -1250,7 +1251,7 @@
             const valorEntrada=credito*valorEntradaPct/100;
             const principalFin=Math.max(0,credito-valorEntrada);
             const jurosInformados=Math.max(0,num('jurosBanco',0));
-            const jurosAA=produto==='servicos'?(Math.pow(1+jurosInformados/100,12)-1)*100:jurosInformados;
+            const jurosAA=(Math.pow(1+jurosInformados/100,12)-1)*100;
             const sistema=document.getElementById('sistemaFin').value;
             const custosFin=calcularEncargosFinanciamento(produto,principalFin,jurosAA,prazoFin,sistema);
             const fin=calcularFinanciamento(custosFin.saldoFinanciado,jurosAA,prazoFin,sistema,0);
@@ -1325,7 +1326,7 @@
             if(document.getElementById('planoUnifisa').value==='gamma12') aviso.push('Gamma 12: não foi localizada tabela própria no PDF oficial fornecido. Os valores não estão homologados.');
             if (credito<=0) aviso.push('Informe um valor de crédito maior que zero.');
             if(produto==='capital_giro'&&planoSelecionado)aviso.push('As tabelas imobiliárias e Power são referências para aquisição de ativos elegíveis. A simulação não representa aprovação ou liberação automática de capital de giro; confirme finalidade, garantias e regulamento.');
-            if(produto==='capital_giro'&&jurosAA===0)aviso.push('A taxa do empréstimo ainda não foi informada. Comparação não deve ser usada até inserir a taxa efetiva anual da proposta.');
+            if(produto==='capital_giro'&&jurosAA===0)aviso.push('A taxa do empréstimo ainda não foi informada. Comparação não deve ser usada até inserir a taxa efetiva mensal da proposta.');
             if (lancePretendido>saldoAntesLance+0.01) aviso.push('O lance informado supera o saldo estimado após as parcelas anteriores; o simulador limitou o abatimento ao saldo disponível.');
             if (lanceEmbutido>credito*0.30+0.01) aviso.push('Confirme o limite de lance embutido permitido no regulamento do grupo.');
             if (mesesDepois===0 && lanceAplicado>0) aviso.push('A contemplação foi simulada no último mês; não há parcelas posteriores para redistribuir.');
@@ -1704,7 +1705,7 @@
             if(modo==='simulacao'){
               calcular();
               url.searchParams.set('sim','1');
-              if(document.getElementById('produto').value==='servicos')url.searchParams.set('jurosUnidade','mensal');
+              url.searchParams.set('jurosUnidade','mensal');
               url.searchParams.set('produto',document.getElementById('produto').value);
               for(const id of CAMPOS_LINK_SIMULACAO){
                 const el=document.getElementById(id);
@@ -1760,7 +1761,7 @@
           mudarProduto();
           const restaurar=(id)=>{
             let valor=q.get('s_'+id);
-            if(id==='jurosBanco'&&valorProduto==='servicos'&&valor!==null&&q.get('jurosUnidade')!=='mensal'&&Number.isFinite(Number(valor)))valor=String((Math.pow(1+Math.max(0,Number(valor))/100,1/12)-1)*100);
+            if(id==='jurosBanco'&&valor!==null&&q.get('jurosUnidade')!=='mensal'&&Number.isFinite(Number(valor)))valor=String((Math.pow(1+Math.max(0,Number(valor))/100,1/12)-1)*100);
             if(valor===null||valor.length>80)return;
             const el=document.getElementById(id);
             if(!el)return;
