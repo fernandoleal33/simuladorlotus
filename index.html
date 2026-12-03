@@ -1166,7 +1166,7 @@
             const reservaPct=Math.max(0,num('fundoReservaPct',0));
             const seguroMensalPct=Math.max(0,num('seguroMensalPct',0));
             const planoSelecionado=tabelaPlanos[produto]?.[document.getElementById('planoUnifisa').value];
-            const prazoPlanoValido=!planoSelecionado||(planoSelecionado.prazos.includes(prazoCons)&&(!planoSelecionado.power||(credito>=70000&&credito<=300000&&prazoCons<=(credito<100000?80:credito<150000?100:120))));
+            const prazoPlanoValido=!planoSelecionado||((planoSelecionado.power?planoSelecionado.prazos.includes(prazoCons):indicePrazoComercial(planoSelecionado,prazoCons)>=0)&&(!planoSelecionado.power||(credito>=70000&&credito<=300000&&prazoCons<=(credito<100000?80:credito<150000?100:120))));
             const ativarRed=Boolean(planoSelecionado?.reducao);
             const modalidade=planoSelecionado?.reducao===0.5?'red50':planoSelecionado?.reducao===0.7?'red30':'nenhuma';
             const mesCont=Math.max(1,Math.min(prazoCons,Math.floor(num('mesContemplacao',1))));
@@ -1178,7 +1178,7 @@
             const parcelaBase=totalPlano/prazoCons;
             const mesesAntes=mesCont;
             const mesesDepois=Math.max(0,prazoCons-mesesAntes);
-            const prazoTabelaAtual=planoSelecionado?.prazos.indexOf(prazoCons)??-1;
+            const prazoTabelaAtual=planoSelecionado?(planoSelecionado.power?planoSelecionado.prazos.indexOf(prazoCons):indicePrazoComercial(planoSelecionado,prazoCons)):-1;
             const antecipacaoAtiva=planoSelecionado&&prazoTabelaAtual>=0&&planoSelecionado.mesesAntecipacao>0;
             const mesesTaxaAntecipada=antecipacaoAtiva?planoSelecionado.mesesAntecipacao:0;
             const totalTaxaAntecipada=antecipacaoAtiva?credito*planoSelecionado.antecipacao/100:0;
@@ -1394,7 +1394,7 @@
           const mesesAntecipacao=plano?.mesesAntecipacao||0;
           const antecipacao=mesesAntecipacao?credito*plano.antecipacao/100:0;
           const mensal=(totalPlano-antecipacao)/prazo;
-          const reducao=plano?.reducao?((credito+totalAdm+totalReserva)/prazo*(1-plano.reducao)+totalSeguro/prazo-antecipacao/prazo):mensal;
+          const reducao=plano?.reducao?((credito+totalAdm+totalReserva)/prazo*plano.reducao+totalSeguro/prazo-antecipacao/prazo):mensal;
           return {mensal:reducao,primeira:reducao+(mesesAntecipacao?antecipacao/mesesAntecipacao:0),mesesAntecipacao,totalPlano,antecipacao};
         }
         function preencherPlanosPatrimoniais(){
@@ -1501,7 +1501,7 @@
             gamma12:{nome:'Gamma 12',prazos:[240,200,180,160,140,120,100,80,60],adm:[25,24,22,21,20,19,17,16,14],antecipacao:1,mesesAntecipacao:12,nota:'Gamma 12 utiliza as mesmas taxas administrativas da Gamma, conforme confirmação comercial; antecipação distribuída em 12 meses.'},
             red50:{nome:'Reduzida 50% — condição personalizada (não homologada)',prazos:[240,200,180,160,140],adm:[26,25,25,25,21],antecipacao:0,mesesAntecipacao:0,reducao:0.5,nota:'Condição comercial informada, não identificada nas tabelas oficiais deste PDF.'},
             omega50:{nome:'Ômega 50% (tabela oficial)',prazos:[240,200,180,160,140],adm:[24,22,22,22,19],antecipacao:2,mesesAntecipacao:1,reducao:0.5,nota:'Tabela IM - 05 - DOK - 107. Valores reduzidos sujeitos à regra de composição do seguro e parcelas.'},
-            delta:{nome:'Delta (sem antecipação)',prazos:[240,200,180,160,140,120,100,80,60],adm:[26,26,24,23,21,20,18,17,15],antecipacao:0,mesesAntecipacao:0,nota:'Delta: 240 meses e 25%, condição de grupo em formação informada pelo consultor; 60 meses e 15% confirmados pelo consultor. Confirmar disponibilidade do grupo.'},
+            delta:{nome:'Delta (sem antecipação)',prazos:[240,200,180,160,140,120,100,80,60],adm:[26,26,24,23,21,20,18,17,15],antecipacao:0,mesesAntecipacao:0,nota:'Delta: 240 meses e 26%, condição de grupo em formação informada pelo consultor; 60 meses e 15% confirmados pelo consultor. Confirmar disponibilidade do grupo.'},
             delta50:{nome:'Delta 50% (tabela oficial)',prazos:[240,200,180,160,140],adm:[25,24,24,24,20],antecipacao:1,mesesAntecipacao:1,reducao:0.5,nota:'Tabela IM-05-DDK-106. Valores reduzidos sujeitos à regra de composição do seguro e parcelas.'}
           },
           capital_giro:{
