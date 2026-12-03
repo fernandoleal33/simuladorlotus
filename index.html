@@ -744,7 +744,7 @@
             if(produto==='servicos'){
                 if(sel.value!=='manual')document.getElementById('jurosBanco').value=taxasEmprestimoPessoal[sel.value].toFixed(2);
                 document.getElementById('notaBancoEspecial').textContent=sel.value==='manual'?'Informe a taxa efetiva anual da proposta; encargos separados somente se não incluídos na taxa.':'BCB: crédito pessoal não consignado PF, 10 a 16/11/2026. Média com encargos incluídos, não proposta individual. Para evitar duplicidade, não somar IOF e tarifas novamente à referência.';
-                aplicarEncargosAutomaticosFinanciamento();calcular();return;
+                aplicarEncargosAutomaticosFinanciamento();atualizarVisibilidadeEncargosFinanciamento();calcular();return;
             }
             const referencias={
                 pesados:{geral:16.10,finame:18.76,origem:'16,10% a.a. para pesados e 18,76% a.a. para FINAME são HIPÓTESES, não taxas verificadas do banco. FINAME combina componentes financeiros e custos do agente.'},
@@ -1013,6 +1013,7 @@
             if(prod==='imovel'){
                 return document.getElementById('tipoImovelFin').value==='comercial'?'auto_pf':'isento';
             }
+            if(prod==='servicos')return document.getElementById('bancoEspecial').value==='manual'?'auto_pf':'isento';
             if(prod==='capital_giro'){
                 const modalidade=document.getElementById('modalidadeEmprestimo').value;
                 if(modalidade==='home'||modalidade==='veiculo'){
@@ -1056,7 +1057,7 @@
             document.getElementById('blocoIOFManualFin').style.display=modo==='manual'?'block':'none';
             const nota=document.getElementById('notaIOFFin');
             if(modo==='isento'){
-                nota.textContent=imovel?'Crédito para fins habitacionais enquadrados é isento de IOF SOBRE O CRÉDITO. Esta isenção não elimina MIP, DFI, avaliação, registro ou tarifas aplicáveis. Confira o enquadramento.'
+                nota.textContent=produto==='servicos'&&document.getElementById('bancoEspecial').value!=='manual'?'IOF e encargos incorporados à referência média; não significa isenção tributária.':imovel?'Crédito para fins habitacionais enquadrados é isento de IOF SOBRE O CRÉDITO. Esta isenção não elimina MIP, DFI, avaliação, registro ou tarifas aplicáveis. Confira o enquadramento.'
                   :'IOF zero selecionado manualmente. Verifique se a operação realmente é isenta ou não sujeita ao imposto.';
             }else if(modo==='auto_pf'){
                 nota.textContent='Estimativa para crédito PF tributável: 0,38% adicional + 0,0082% ao dia sobre amortizações de principal (máximo 365 dias por parcela; mês médio de 30 dias). Não é valor oficial da proposta; não usar para crédito PJ.';
@@ -1253,7 +1254,7 @@
             document.getElementById('valEntradaFin').textContent=`${fmt(valorEntrada)} (${fmtPct(valorEntradaPct)})`;
             document.getElementById('valPrincipalFin').textContent=fmt(principalFin);
             const iofPendente=principalFin>0&&document.getElementById('iofModoFin').value==='manual'&&num('iofManualFin',0)<=0;
-            document.getElementById('valIOFFin').textContent=iofPendente?'A confirmar':fmt(custosFin.iof);
+            document.getElementById('valIOFFin').textContent=produto==='servicos'&&document.getElementById('bancoEspecial').value!=='manual'&&document.getElementById('iofModoFin').value==='isento'?'Incluído na referência':iofPendente?'A confirmar':fmt(custosFin.iof);
             document.getElementById('valTarifasFin').textContent=fmt(custosFin.tarifas+custosFin.totalAdministracao);
             document.getElementById('valSaldoFin').textContent=fmt(custosFin.saldoFinanciado);
             document.getElementById('valInicialFin').textContent=fmt(valorEntrada+custosFin.pagoAVista);
@@ -1363,7 +1364,7 @@
             document.getElementById('textoDiferencas').innerHTML=resumo;
             // Mantém a área antiga de investimento oculta: projeções de valorização/aluguel não são retorno garantido.
             document.getElementById('blocoExplicacaoInvestimento').style.display='none';
-            const bancoSelecionado = produto === 'imovel' ? document.getElementById('bancoFin').selectedOptions[0].text : ['auto','moto','luxo'].includes(produto) ? document.getElementById('bancoAuto').selectedOptions[0].text : 'Taxa personalizada';
+            const bancoSelecionado = produto === 'imovel' ? document.getElementById('bancoFin').selectedOptions[0].text : ['auto','moto','luxo'].includes(produto) ? document.getElementById('bancoAuto').selectedOptions[0].text : ['pesados','maquinario','embarcacao','servicos'].includes(produto) ? (document.getElementById('bancoEspecial').selectedOptions[0]?.text || 'Taxa personalizada') : 'Taxa personalizada';
             window.__simulacaoAtual={taxaEstimada:document.getElementById('ajustarTaxaCenario').checked && (produto==='imovel' || produto==='auto') && bancoSelecionado!=='Personalizar taxa',produto:produtoEl.options[produtoEl.selectedIndex].text,credito,prazoCons,prazoFin,mesCont,parcelaPre,parcelaPos,lanceLivre:lanceProprioAplicado,lanceEmbutido:embutidoAplicado,creditoLiquido,desembolsoCons,custoFin,diferenca,juros:fin.juros,entrada:valorEntrada,sistema,banco:bancoSelecionado,taxaAnual:jurosAA,iof:custosFin.iof,tarifas:custosFin.tarifas,seguros:custosFin.totalSeguros,administracao:custosFin.totalAdministracao,saldoFinanciado:custosFin.saldoFinanciado};
         }
         const historicoIndices={};
