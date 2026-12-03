@@ -648,14 +648,14 @@
         }
         function atualizarTaxaCenario() {
             const produto = document.getElementById('produto').value;
-            const banco = produto === 'imovel' ? document.getElementById('bancoFin').value : (produto === 'auto' || produto === 'luxo') ? document.getElementById('bancoAuto').value : 'manual';
+            const banco = produto === 'imovel' ? document.getElementById('bancoFin').value : (['auto','luxo','moto'].includes(produto)) ? document.getElementById('bancoAuto').value : 'manual';
             const tipoImovel=produto==='imovel'?document.getElementById('tipoImovelFin').value:null;
             const ativo = document.getElementById('ajustarTaxaCenario').checked && banco !== 'manual' && banco !== 'safra' &&
                 (produto === 'auto' || produto==='imovel');
             const campo = document.getElementById('jurosBanco');
             const nota = document.getElementById('explicacaoTaxaCenario');
             if (!ativo) {
-                nota.textContent = produto==='luxo' ? 'Veículo de luxo: sem ajuste automático validado. Média PF geral ou taxa manual; confirme a proposta e CET.'
+                nota.textContent = produto==='moto'?'Motocicletas: sem ajuste automático validado por entrada/prazo. Use a taxa efetiva da proposta.':produto==='luxo' ? 'Veículo de luxo: sem ajuste automático validado. Média PF geral ou taxa manual; confirme a proposta e CET.'
                     : 'Taxa de referência sem ajuste automático por entrada/prazo. Confirme a taxa efetiva e o CET na proposta.';
                 return;
             }
@@ -715,8 +715,8 @@
             }else{
                 campo.value=taxasBancosAuto[banco].toFixed(2);
                 taxaBaseSelecionada=taxasBancosAuto[banco];
-                if(produto==='luxo')document.getElementById('ajustarTaxaCenario').checked=false;
-                nota.textContent=produto==='luxo'
+                if(['luxo','moto'].includes(produto))document.getElementById('ajustarTaxaCenario').checked=false;
+                nota.textContent=produto==='moto'?'Referência BCB de veículos PF em geral, não taxa específica de motocicletas. Informe a taxa da proposta e confira o CET.':produto==='luxo'
                   ?'ATENÇÃO: referência BCB de veículos PF em geral (28/10 a 04/11/2026). NÃO representa taxa específica de veículos de luxo; confirme proposta e CET.'
                   :'Média BCB de aquisição de veículos PF (28/10 a 04/11/2026, modalidade 401101). Taxa editável, não é cotação ou CET.';
             }
@@ -757,7 +757,7 @@
             const blocoAuto = document.getElementById('blocoBancoAuto');
             const seletor = document.getElementById('bancoFin');
             bloco.style.display = prod === 'imovel' ? 'block' : 'none';
-            blocoAuto.style.display = (prod === 'auto' || prod === 'luxo') ? 'block' : 'none';
+            blocoAuto.style.display = (['auto','luxo','moto'].includes(prod)) ? 'block' : 'none';
             const blocoEspecial=document.getElementById('blocoBancoEspecial');
             blocoEspecial.style.display=bancosEspeciais[prod]?'block':'none';
             if(bancosEspeciais[prod]){
@@ -771,7 +771,7 @@
             if (prod === 'imovel') {
                 if (seletor.value === 'manual') seletor.value = 'caixa';
                 selecionarBanco();
-            } else if (prod === 'auto' || prod === 'luxo') {
+            } else if (['auto','luxo','moto'].includes(prod)) {
                 selecionarBancoAuto();
             } else {
                 seletor.value = 'manual';
@@ -884,6 +884,7 @@
                 document.getElementById('tipoImovelFin').value='residencial';
                 document.getElementById('ajustarTaxaCenario').checked=false;
             }
+            if(prod==='moto'){document.getElementById('bancoAuto').value='manual';document.getElementById('ajustarTaxaCenario').checked=false;}
             atualizarBancoPorProduto(prod);
             prepararEncargosFinanciamento();
             atualizarTaxaCenario();
@@ -943,7 +944,7 @@
                 return;
             }
             const banco=produto==='imovel'?porId('bancoFin').value:
-                ['auto','luxo'].includes(produto)?porId('bancoAuto').value:
+                ['auto','luxo','moto'].includes(produto)?porId('bancoAuto').value:
                 ['pesados','maquinario','embarcacao'].includes(produto)?porId('bancoEspecial').value:'manual';
             const credito=Math.max(0,parseMoeda(porId('credito').value));
             const entrada=Math.max(0,Math.min(100,num('entradaPct',0)));
@@ -1345,7 +1346,7 @@
             document.getElementById('textoDiferencas').innerHTML=resumo;
             // Mantém a área antiga de investimento oculta: projeções de valorização/aluguel não são retorno garantido.
             document.getElementById('blocoExplicacaoInvestimento').style.display='none';
-            const bancoSelecionado = produto === 'imovel' ? document.getElementById('bancoFin').selectedOptions[0].text : produto === 'auto' ? document.getElementById('bancoAuto').selectedOptions[0].text : 'Taxa personalizada';
+            const bancoSelecionado = produto === 'imovel' ? document.getElementById('bancoFin').selectedOptions[0].text : ['auto','moto','luxo'].includes(produto) ? document.getElementById('bancoAuto').selectedOptions[0].text : 'Taxa personalizada';
             window.__simulacaoAtual={taxaEstimada:document.getElementById('ajustarTaxaCenario').checked && (produto==='imovel' || produto==='auto') && bancoSelecionado!=='Personalizar taxa',produto:produtoEl.options[produtoEl.selectedIndex].text,credito,prazoCons,prazoFin,mesCont,parcelaPre,parcelaPos,lanceLivre:lanceProprioAplicado,lanceEmbutido:embutidoAplicado,creditoLiquido,desembolsoCons,custoFin,diferenca,juros:fin.juros,entrada:valorEntrada,sistema,banco:bancoSelecionado,taxaAnual:jurosAA,iof:custosFin.iof,tarifas:custosFin.tarifas,seguros:custosFin.totalSeguros,administracao:custosFin.totalAdministracao,saldoFinanciado:custosFin.saldoFinanciado};
         }
         const historicoIndices={};
