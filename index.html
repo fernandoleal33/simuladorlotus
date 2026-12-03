@@ -12,13 +12,61 @@
     <link rel="apple-touch-icon" href="./icon-180.png">
     <title>Leal Finanças | Consórcio e Financiamento</title>
     <script>
+
+    // v2: compact UTF-8 payload, URL-safe base64, no external service.
+    function compactarV2(s){
+      const a=new TextEncoder().encode(s), o=[];
+      for(let i=0;i<a.length;){
+        let best=0,dist=0;
+        for(let d=1;d<=Math.min(i,255);d++){
+          let n=0;while(n<255&&i+n<a.length&&a[i+n]===a[i+n-d])n++;
+          if(n>best){best=n;dist=d;}
+        }
+        if(best>=4){o.push(255,dist,best);i+=best;}
+        else {if(a[i]===255)o.push(255,0,255);else o.push(a[i]);i++;}
+      }
+      return btoa(String.fromCharCode(...o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    }
+    function descompactarV2(s){
+      if(!/^[A-Za-z0-9_-]+$/.test(s)||s.length>16000)throw Error('Link inválido');
+      const a=atob(s.replace(/-/g,'+').replace(/_/g,'/')),o=[];
+      for(let i=0;i<a.length;i++){
+        const b=a.charCodeAt(i);
+        if(b!==255)o.push(b);
+        else{
+          if(i+2>=a.length)throw Error('Link inválido');
+          const d=a.charCodeAt(++i),n=a.charCodeAt(++i);
+          if(d===0){if(n!==255)throw Error('Link inválido');o.push(255);}
+          else{if(d>o.length||n<4)throw Error('Link inválido');for(let j=0;j<n;j++)o.push(o[o.length-d]);}
+        }
+        if(o.length>16000)throw Error('Link inválido');
+      }
+      return new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(o));
+    }
     // Formato compacto v1: ordem fixa, compatível com links anteriores.
     (function(){
       try {
         const u=new URL(location.href);
         const packed=u.searchParams.get('v1');
-        if(packed===null)return;
         const keys=["credito","prazoConsorcio","prazoFin","planoUnifisa","taxaAdmAnual","fundoReservaPct","seguroMensalPct","mesContemplacao","lanceLivre","lanceEmbutidoPct","tipoAbatimento","ativarReduzida","parcelaReduzida","entradaPct","jurosBanco","sistemaFin","bancoFin","bancoAuto","bancoEspecial","modalidadeEmprestimo","linhaCreditoRural","ajustarTaxaCenario","indiceOficial","taxaOficial","anosIndice","vincularPrazoPatrimonial","mesRetiradaIndice","valorizacaoIndice","iofModoFin","iofManualFin","seguroMIPFin","seguroDFIFin","seguroPrestamistaFin","seguroBemFin","tarifaAvaliacaoFin","tarifaCadastroFin","registroFin","outrasTarifasFin","tarifaAdmMensalFin","financiarEncargosFin","encargosAutomaticosFin","tipoImovelFin","perfilTomadorFin"];
+        const v2=u.searchParams.get('s');
+        if(v2!==null){
+          const data=JSON.parse(descompactarV2(v2));
+          if(!Array.isArray(data)||data.length!==5||!Array.isArray(data[4])||data[4].length!==keys.length)return;
+          const [nome,fone,produto,unidade,valores]=data;
+          if(typeof nome!=='string'||typeof fone!=='string'||typeof produto!=='string'||!['a','m'].includes(unidade)||valores.some(v=>v!==null&&(typeof v!=='string'||v.length>80)))return;
+          u.searchParams.delete('s');
+          u.searchParams.set('consultor',nome);
+          u.searchParams.set('whatsapp',fone);
+          u.searchParams.set('produto',produto);
+          u.searchParams.set('jurosUnidade',unidade==='a'?'anual':'mensal');
+          u.searchParams.set('sim','1');
+          keys.forEach((key,i)=>{if(valores[i]!==null)u.searchParams.set('s_'+key,valores[i]);});
+          history.replaceState(history.state,'',u.toString());
+          return;
+        }
+        if(packed===null)return;
+
         const values=packed.split('~');
         if(values.length!==keys.length)return;
         keys.forEach((key,i)=>{if(values[i]!=='!')u.searchParams.set('s_'+key,decodeURIComponent(values[i]));});
@@ -1737,7 +1785,14 @@
               }
             }
             url.hash='simulador';
-            saida.value=url.toString();
+
+            if(modo==='simulacao'){
+              const dadosCompactos=[dados.nome,dados.numero,url.searchParams.get('produto'),url.searchParams.get('jurosUnidade')==='anual'?'a':'m',CAMPOS_LINK_SIMULACAO.map(id=>url.searchParams.get('s_'+id))];
+              const curta=new URL(url.origin+url.pathname);
+              curta.searchParams.set('s',compactarV2(JSON.stringify(dadosCompactos)));
+              saida.value=curta.toString();
+            }else{saida.value=url.toString();}
+
             aviso.textContent=modo==='simulacao'
               ?'Link da simulação pronto: valores e condições selecionados serão exibidos ao abrir.'
               :'Link do simulador pronto: o cliente poderá preencher uma nova simulação.';
@@ -1764,20 +1819,7 @@
           const link=gerarLinkCompartilhamento();
           if(!link)return;
           const modo=document.getElementById('tipoLinkGerador').value;
-          const dados=validarConsultor(document.getElementById('nomeGerador').value,document.getElementById('telefoneGerador').value);
-          const contato=dados?'\n\nConsultor: '+dados.nome+' | WhatsApp: '+dados.formatado:'';
-          const compacto=new URL(link);
-          if(modo==='simulacao'){
-            const valores=CAMPOS_LINK_SIMULACAO.map(id=>{
-              const v=compacto.searchParams.get('s_'+id);
-              compacto.searchParams.delete('s_'+id);
-              return v===null?'!':encodeURIComponent(v).replace(/[!~]/g,c=>'%'+c.charCodeAt(0).toString(16));
-            });
-            compacto.searchParams.set('v1',valores.join('~'));
-            compacto.searchParams.delete('sim');
-          }
-          const texto=(modo==='simulacao'?'Olá! Segue sua simulação:':'Olá! Acesse o simulador:')+'\n'+compacto.toString()+contato;
-          // O destinatário é selecionado no WhatsApp; o número do consultor fica no link e no texto.
+          const texto=(modo==='simulacao'?'Olá! Segue sua simulação:':'Olá! Acesse o simulador:')+'\n'+link;
           window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(texto),'_blank','noopener,noreferrer');
         }
         function aplicarSimulacaoCompartilhada() {
