@@ -96,6 +96,8 @@ assert.match(html,/restaurar\('linhaCreditoRural'\);\s*restaurar\('perfilTomador
 const iniImovel=html.indexOf('const taxasBancosImobiliario =');
 const fimImovel=html.indexOf('// BCB, modalidade 401101',iniImovel);
 assert.ok(iniImovel>0&&fimImovel>iniImovel);
+const taxaMensalEquivalente=anual=>(Math.pow(1+anual/100,1/12)-1)*100;
+const mensalEsperada=anual=>Number(taxaMensalEquivalente(anual).toFixed(4));
 const camposImovel=new Map([
  ['produto',{value:'imovel'}],
  ['bancoFin',{value:'caixa',selectedOptions:[{text:'Caixa'}]}],
@@ -121,7 +123,7 @@ for(const [modalidade,tabela] of [['residencial',taxasImovel],['comercial',taxas
   camposImovel.get('bancoFin').value=banco;
   camposImovel.get('bancoFin').selectedOptions[0].text=banco;
   ctxImovel.selecionarBanco();
-  assert.equal(Number(camposImovel.get('jurosBanco').value),taxa,modalidade+'/'+banco);
+  assert.equal(Number(camposImovel.get('jurosBanco').value),mensalEsperada(taxa),modalidade+'/'+banco);
  }
 }
 camposImovel.get('tipoImovelFin').value='comercial';
@@ -129,7 +131,7 @@ camposImovel.get('bancoFin').value='santander';
 camposImovel.get('bancoFin').selectedOptions[0].text='Santander';
 camposImovel.get('ajustarTaxaCenario').checked=true;
 ctxImovel.selecionarBanco();
-assert.equal(Number(camposImovel.get('jurosBanco').value),taxasImovel.santander);
+assert.equal(Number(camposImovel.get('jurosBanco').value),mensalEsperada(taxasImovel.santander));
 assert.equal(camposImovel.get('ajustarTaxaCenario').checked,true);
 assert.match(camposImovel.get('notaBanco').textContent,/taxa média de mercado por banco/);
 assert.match(camposImovel.get('notaModalidadeImovel').textContent,/referência ilustrativa/);
@@ -153,6 +155,7 @@ const camposRurais=new Map([
  ['prazoFin',{value:'96'}]
 ]);
 const ctxRural=vm.createContext({
+ taxaMensalEquivalente,
  document:{getElementById:id=>camposRurais.get(id)||null},
  sincronizarIOFConformeFinalidade:()=>{},
  calcular:()=>{recalculosRurais++;}
@@ -164,18 +167,18 @@ for(const [linha,taxa] of Object.entries({
 })){
  camposRurais.get('linhaCreditoRural').value=linha;
  ctxRural.atualizarEmprestimoEmpresarial();
- assert.equal(Number(camposRurais.get('jurosBanco').value),taxa);
+ assert.equal(Number(camposRurais.get('jurosBanco').value),mensalEsperada(taxa));
  assert.equal(camposRurais.get('seletorCreditoRural').style.display,'block');
- assert.ok(camposRurais.get('notaEmprestimo').textContent.includes(taxa.toFixed(2).replace('.',',')));
+ assert.ok(camposRurais.get('notaEmprestimo').textContent.includes(taxaMensalEquivalente(taxa).toFixed(4).replace('.',',')));
 }
 camposRurais.get('modalidadeEmprestimo').value='home';
 ctxRural.atualizarEmprestimoEmpresarial();
 assert.equal(camposRurais.get('seletorCreditoRural').style.display,'none');
-assert.equal(Number(camposRurais.get('jurosBanco').value),18.16);
+assert.equal(Number(camposRurais.get('jurosBanco').value),mensalEsperada(18.16));
 assert.match(camposRurais.get('notaEmprestimo').textContent,/HIPÓTESE/);
 camposRurais.get('modalidadeEmprestimo').value='pronampe';
 ctxRural.atualizarEmprestimoEmpresarial();
-assert.equal(Number(camposRurais.get('jurosBanco').value),19.75);
+assert.equal(Number(camposRurais.get('jurosBanco').value),mensalEsperada(19.75));
 assert.equal(Number(camposRurais.get('prazoFin').value),72);
 // Veículos de luxo mostram média PF genérica sem ajuste automático; automóveis aceitam Safra.
 const inicioAuto=html.indexOf('const taxasBancosAuto =');
@@ -189,6 +192,7 @@ const camposAuto=new Map([
  ['ajustarTaxaCenario',{checked:true}]
 ]);
 const ctxAuto=vm.createContext({
+ taxaMensalEquivalente,
  document:{getElementById:id=>camposAuto.get(id)||null},
  atualizarTaxaCenario:()=>{},
  aplicarEncargosAutomaticosFinanciamento:()=>{},
@@ -197,7 +201,7 @@ const ctxAuto=vm.createContext({
 });
 vm.runInContext(html.slice(inicioAuto,fimAuto),ctxAuto);
 ctxAuto.selecionarBancoAuto();
-assert.equal(Number(camposAuto.get('jurosBanco').value),22.22);
+assert.equal(Number(camposAuto.get('jurosBanco').value),mensalEsperada(22.22));
 camposAuto.get('produto').value='luxo';
 camposAuto.get('ajustarTaxaCenario').checked=true;
 ctxAuto.selecionarBancoAuto();
