@@ -123,7 +123,7 @@ for(const [modalidade,tabela] of [['residencial',taxasImovel],['comercial',taxas
   camposImovel.get('bancoFin').value=banco;
   camposImovel.get('bancoFin').selectedOptions[0].text=banco;
   ctxImovel.selecionarBanco();
-  assert.equal(Number(camposImovel.get('jurosBanco').value),mensalEsperada(taxa),modalidade+'/'+banco);
+  assert.equal(Number(camposImovel.get('jurosBanco').value),taxa,modalidade+'/'+banco);
  }
 }
 camposImovel.get('tipoImovelFin').value='comercial';
@@ -131,7 +131,7 @@ camposImovel.get('bancoFin').value='santander';
 camposImovel.get('bancoFin').selectedOptions[0].text='Santander';
 camposImovel.get('ajustarTaxaCenario').checked=true;
 ctxImovel.selecionarBanco();
-assert.equal(Number(camposImovel.get('jurosBanco').value),mensalEsperada(taxasImovel.santander));
+assert.equal(Number(camposImovel.get('jurosBanco').value),taxasImovel.santander);
 assert.equal(camposImovel.get('ajustarTaxaCenario').checked,true);
 assert.match(camposImovel.get('notaBanco').textContent,/taxa média de mercado por banco/);
 assert.match(camposImovel.get('notaModalidadeImovel').textContent,/referência ilustrativa/);
