@@ -11,6 +11,23 @@
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
     <link rel="apple-touch-icon" href="./icon-180.png">
     <title>Leal Finanças | Consórcio e Financiamento</title>
+    <script>
+    // Formato compacto v1: ordem fixa, compatível com links anteriores.
+    (function(){
+      try {
+        const u=new URL(location.href);
+        const packed=u.searchParams.get('v1');
+        if(packed===null)return;
+        const keys=["credito","prazoConsorcio","prazoFin","planoUnifisa","taxaAdmAnual","fundoReservaPct","seguroMensalPct","mesContemplacao","lanceLivre","lanceEmbutidoPct","tipoAbatimento","ativarReduzida","parcelaReduzida","entradaPct","jurosBanco","sistemaFin","bancoFin","bancoAuto","bancoEspecial","modalidadeEmprestimo","linhaCreditoRural","ajustarTaxaCenario","indiceOficial","taxaOficial","anosIndice","vincularPrazoPatrimonial","mesRetiradaIndice","valorizacaoIndice","iofModoFin","iofManualFin","seguroMIPFin","seguroDFIFin","seguroPrestamistaFin","seguroBemFin","tarifaAvaliacaoFin","tarifaCadastroFin","registroFin","outrasTarifasFin","tarifaAdmMensalFin","financiarEncargosFin","encargosAutomaticosFin","tipoImovelFin","perfilTomadorFin"];
+        const values=packed.split('~');
+        if(values.length!==keys.length)return;
+        keys.forEach((key,i)=>{if(values[i]!=='!')u.searchParams.set('s_'+key,decodeURIComponent(values[i]));});
+        u.searchParams.delete('v1');
+        u.searchParams.set('sim','1');
+        history.replaceState(history.state,'',u.toString());
+      }catch(e){/* Link inválido: mantém a navegação normal. */}
+    })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>body { font-family: 'Inter', sans-serif; }</style>
@@ -517,7 +534,7 @@
                             </div>
                         </div>
                     </div>
-                    <div id="textoDiferencas" style="display:none" aria-hidden="true"></div>
+                    <div id="textoDiferencas" class="mt-4"></div>
                 </div>
 
 
@@ -1749,9 +1766,17 @@
           const modo=document.getElementById('tipoLinkGerador').value;
           const dados=validarConsultor(document.getElementById('nomeGerador').value,document.getElementById('telefoneGerador').value);
           const contato=dados?'\n\nConsultor: '+dados.nome+' | WhatsApp: '+dados.formatado:'';
-          const texto=(modo==='simulacao'
-            ?'Olá! Segue sua simulação ilustrativa no Leal Finanças. Confira os valores e as condições estimadas: '+link
-            :'Olá! Acesse o Leal Finanças para fazer uma simulação ilustrativa e conhecer as possibilidades: '+link)+contato;
+          const compacto=new URL(link);
+          if(modo==='simulacao'){
+            const valores=CAMPOS_LINK_SIMULACAO.map(id=>{
+              const v=compacto.searchParams.get('s_'+id);
+              compacto.searchParams.delete('s_'+id);
+              return v===null?'!':encodeURIComponent(v).replace(/[!~]/g,c=>'%'+c.charCodeAt(0).toString(16));
+            });
+            compacto.searchParams.set('v1',valores.join('~'));
+            compacto.searchParams.delete('sim');
+          }
+          const texto=(modo==='simulacao'?'Olá! Segue sua simulação:':'Olá! Acesse o simulador:')+'\n'+compacto.toString()+contato;
           // O destinatário é selecionado no WhatsApp; o número do consultor fica no link e no texto.
           window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(texto),'_blank','noopener,noreferrer');
         }
