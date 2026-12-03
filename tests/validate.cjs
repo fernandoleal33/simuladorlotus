@@ -621,7 +621,7 @@ for(const [categoria,planos] of Object.entries(tabela)){
     }
   }
 }
-assert.deepEqual([...categoriasAuditadas].sort(),['auto','capital_giro','embarcacao','imovel','luxo','maquinario','moto','pesados']);
+assert.deepEqual([...categoriasAuditadas].sort(),['auto','capital_giro','embarcacao','imovel','luxo','maquinario','moto','pesados','servicos']);
 assert.match(html,/const seguroMensalPct=Math.max\(0,num\('seguroMensalPct',0\)\)/);
 assert.match(html,/const totalSeguro=\(credito\+totalAdm\+totalReserva\)\*\(seguroMensalPct\/100\)\*prazoCons/);
 assert.match(html,/const limitePower=credito<100000\?80:credito<150000\?100:120/);
