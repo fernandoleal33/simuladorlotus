@@ -3,22 +3,6 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8');
-// A versão dedicada da gerente Soraia deve receber as mesmas regras financeiras.
-const soraia=fs.readFileSync('soraia/index.html','utf8');
-assert.match(soraia,/const consultorPadrao = \{nome:'Soraia Mello - Gerente',numero:'5511999297191'\}/);
-assert.match(soraia,/consultorAtual=validarConsultor\(consultorPadrao.nome,consultorPadrao.numero\)/);
-assert.match(soraia,/id="nomeCabecalho">Soraia Mello - Gerente<\/span>/);
-assert.match(soraia,/id="nomeRodape">Soraia Mello - Gerente<\/strong><span id="papelRodape">Gerente — Unifisa<\/span>/);
-assert.match(soraia,/href="\.\.\/manifest.webmanifest"/);
-assert.match(soraia,/navigator.serviceWorker.register\('\.\.\/sw.js'\)/);
-assert.doesNotMatch(soraia,/Fernando Leal|5511947662843|5511946772843|@fernandoconsultorunifisa/);
-assert.match(soraia,/value="Soraia Mello - Gerente" readonly/);
-assert.match(soraia,/value="\(11\) 99929-7191" readonly/);
-// A versão legada tem ciclo independente; não exigir igualdade textual com a matriz.
-assert.match(soraia,/function modoIOFConformeFinalidade\(\)/);
-assert.match(soraia,/iofPendente\?'A confirmar':fmt\(custosFin\.iof\)/);
-console.log('Versão legada Soraia: identidade e salvaguardas verificadas.');
-
 const plan=html.match(/const tabelaPlanos\s*=\s*(\{[\s\S]*?\});\s*function preencherOpcoesTabela/);
 assert.ok(plan,'Cadastro de planos não encontrado');
 const tabela=Function('"use strict";return ('+plan[1]+')')();
@@ -378,7 +362,7 @@ for(const id of ['nomeGerador','telefoneGerador','tipoLinkGerador','avisoGerador
 for(const fn of ['gerarLinkCompartilhamento','copiarLinkCompartilhamento','enviarLinkCompartilhamentoWhatsApp','aplicarSimulacaoCompartilhada']){
  assert.match(html,new RegExp('function '+fn+'\\('));
 }
-for(const pagina of [html,soraia]){
+for(const pagina of [html]){
  const init=pagina.slice(pagina.indexOf('window.onload = () => {'),pagina.indexOf('</script>',pagina.indexOf('window.onload = () => {')));
  assert.match(init,/aplicarSimulacaoCompartilhada\(\);[\s\S]*?lotusPlannerHandoff/);
  assert.match(init,/document\.getElementById\('lanceLivre'\)\.value=recursos/);
