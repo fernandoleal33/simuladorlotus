@@ -121,7 +121,7 @@ assert.match(html,/outubro\/2026/);
 assert.match(html,/28\/10 a 04\/11\/2026/);
 assert.match(html,/value="moderfrotaPronamp"/);
 assert.match(html,/HIPÓTESE ILUSTRATIVA — NÃO é taxa verificada do banco/);
-assert.match(html,/produto==='luxo'\)document.getElementById\('ajustarTaxaCenario'\).checked=false/);
+assert.match(html,/\['luxo','moto'\]\.includes\(produto\)\)document.getElementById\('ajustarTaxaCenario'\).checked=false/);
 assert.match(html,/restaurar\('linhaCreditoRural'\);\s*restaurar\('perfilTomadorFin'\);\s*if\(valorProduto==='capital_giro'\)atualizarEmprestimoEmpresarial\(\)/);
 // Testa a escolha real das taxas reguladas, de mercado e o cenário de imóvel comercial.
 const iniImovel=html.indexOf('const taxasBancosImobiliario =');
@@ -657,3 +657,7 @@ assert.match(html,/const seguroMensalPct=Math.max\(0,num\('seguroMensalPct',0\)\
 assert.match(html,/const totalSeguro=\(credito\+totalAdm\+totalReserva\)\*\(seguroMensalPct\/100\)\*prazoCons/);
 assert.match(html,/const limitePower=credito<100000\?80:credito<150000\?100:120/);
 console.log('Auditoria de todas as categorias: '+categoriasAuditadas.size+' categorias, '+cenariosAuditados+' combinações plano/prazo, limites Power e antecipações verificadas.');
+
+assert.match(html,/servicos:\[\['santander'/);
+assert.match(html,/produto==='servicos'\?0:Math.max/);
+assert.match(html,/Parâmetros de empréstimo pessoal/);
