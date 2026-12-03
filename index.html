@@ -749,12 +749,7 @@
             const referencias={
                 pesados:{geral:16.10,finame:18.76,origem:'16,10% a.a. para pesados e 18,76% a.a. para FINAME são HIPÓTESES, não taxas verificadas do banco. FINAME combina componentes financeiros e custos do agente.'},
                 maquinario:{geral:18.76,finame:18.76,origem:'18,76% a.a. para maquinários/FINAME é HIPÓTESE de comparação, não média verificada para a instituição.'},
-                servicos:{
-            alpha:{nome:'Alpha',prazos:[36,24,12],adm:[22,18,14],antecipacao:2,mesesAntecipacao:1,nota:'Tabela Serviços Alpha (p. 109); crédito R$ 10.000 a R$ 30.000, IPCA.'},
-            betha:{nome:'Betha',prazos:[36,24,12],adm:[23,19,15],antecipacao:1,mesesAntecipacao:1,nota:'Tabela Serviços Betha (p. 110); crédito R$ 10.000 a R$ 30.000, IPCA.'},
-            gamma:{nome:'Gamma',prazos:[36,24,12],adm:[24,20,16],antecipacao:0,mesesAntecipacao:0,nota:'Tabela Serviços Gamma (p. 111); crédito R$ 10.000 a R$ 30.000, IPCA.'}
-          },
-          embarcacao:{geral:15.00,finame:15.00,origem:'15,00% a.a. para embarcações é HIPÓTESE de cenário, não média bancária verificada.'}
+                embarcacao:{geral:15.00,finame:15.00,origem:'15,00% a.a. para embarcações é HIPÓTESE de cenário, não média bancária verificada.'}
             };
             const ref=referencias[produto];
             const taxa=sel.value==='bb'&&produto!=='embarcacao'?ref.finame:ref.geral;
@@ -1586,6 +1581,8 @@
           const produto=document.getElementById('produto').value;
           const sel=document.getElementById('planoUnifisa');
           const anterior=sel.value;
+          const produtoAnterior=sel.dataset.produto;
+          sel.dataset.produto=produto;
           const planos=tabelaPlanos[produto==='investimento'?'imovel':produto]||{};
           // Em automóveis leves, somente planos próprios da categoria.
           const permitidosAuto=new Set(['alphaPlus','betha','gamma','gamma30']);
@@ -1595,7 +1592,7 @@
             if(produto==='auto'&&!permitidosAuto.has(chave))continue;
             const o=document.createElement('option');o.value=chave;o.textContent=p.nome;sel.appendChild(o);
           }
-          if(produtoAnterior===produto&&Object.prototype.hasOwnProperty.call(planos,anterior))sel.value=anterior;
+          if(produtoAnterior===produto&&(anterior===''||Object.prototype.hasOwnProperty.call(planos,anterior)))sel.value=anterior;
           else if(['moto','servicos'].includes(produto)&&planos.gamma)sel.value='gamma';
           // Garante que a seleção nunca retenha uma tabela de outro segmento.
           if(produto==='auto' && !['','alphaPlus','betha','gamma','gamma30'].includes(sel.value))sel.value='';
