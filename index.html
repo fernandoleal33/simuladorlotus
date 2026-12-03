@@ -1185,10 +1185,15 @@
             const credito=parseMoeda(document.getElementById('credito').value);
             const prazoCons=Math.max(1,Math.min(600,Math.floor(num('prazoConsorcio',1))));
             const prazoFin=Math.max(1,Math.min(600,Math.floor(num('prazoFin',1))));
-            const taxaAdmPct=Math.max(0,num('taxaAdmAnual',0)); // taxa TOTAL contratual do plano
+            
             const reservaPct=Math.max(0,num('fundoReservaPct',0));
             const seguroMensalPct=Math.max(0,num('seguroMensalPct',0));
             const planoSelecionado=tabelaPlanos[produto]?.[document.getElementById('planoUnifisa').value];
+            const indiceAdm=planoSelecionado?(planoSelecionado.power?planoSelecionado.prazos.indexOf(prazoCons):indicePrazoComercial(planoSelecionado,prazoCons)):-1;
+            const campoAdm=document.getElementById('taxaAdmAnual');
+            campoAdm.readOnly=Boolean(planoSelecionado);
+            if(planoSelecionado)campoAdm.value=indiceAdm>=0?planoSelecionado.adm[indiceAdm]:'';
+            const taxaAdmPct=Math.max(0,num('taxaAdmAnual',0));
             const prazoPlanoValido=!planoSelecionado||((planoSelecionado.power?planoSelecionado.prazos.includes(prazoCons):indicePrazoComercial(planoSelecionado,prazoCons)>=0)&&(!planoSelecionado.power||(credito>=70000&&credito<=300000&&prazoCons<=(credito<100000?80:credito<150000?100:120))));
             const ativarRed=Boolean(planoSelecionado?.reducao);
             const modalidade=planoSelecionado?.reducao===0.5?'red50':planoSelecionado?.reducao===0.7?'red30':'nenhuma';
@@ -1424,6 +1429,8 @@
         function preencherPlanosPatrimoniais(){
           const sel=document.getElementById('planoPatrimonial');if(!sel)return;
           const anterior=sel.value;
+          const produtoAnterior=sel.dataset.produto;
+          sel.dataset.produto=produto;
           sel.replaceChildren();
           for(const [chave,plano] of Object.entries(tabelaPlanos.imovel)){
             const opt=document.createElement('option');opt.value=chave;opt.textContent=plano.nome;sel.appendChild(opt);
@@ -1588,7 +1595,8 @@
             if(produto==='auto'&&!permitidosAuto.has(chave))continue;
             const o=document.createElement('option');o.value=chave;o.textContent=p.nome;sel.appendChild(o);
           }
-          if(Object.prototype.hasOwnProperty.call(planos,anterior))sel.value=anterior;
+          if(produtoAnterior===produto&&Object.prototype.hasOwnProperty.call(planos,anterior))sel.value=anterior;
+          else if(['moto','servicos'].includes(produto)&&planos.gamma)sel.value='gamma';
           // Garante que a seleção nunca retenha uma tabela de outro segmento.
           if(produto==='auto' && !['','alphaPlus','betha','gamma','gamma30'].includes(sel.value))sel.value='';
         }
