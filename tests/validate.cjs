@@ -175,7 +175,7 @@ for(const [linha,taxa] of Object.entries({
 camposRurais.get('modalidadeEmprestimo').value='home';
 ctxRural.atualizarEmprestimoEmpresarial();
 assert.equal(camposRurais.get('seletorCreditoRural').style.display,'none');
-assert.equal(Number(camposRurais.get('jurosBanco').value),18.16);
+assert.equal(Number(camposRurais.get('jurosBanco').value),15.25);
 assert.match(camposRurais.get('notaEmprestimo').textContent,/HIPÓTESE/);
 camposRurais.get('modalidadeEmprestimo').value='pronampe';
 ctxRural.atualizarEmprestimoEmpresarial();
@@ -330,7 +330,9 @@ assert.equal(camposEncargos.get('iofModoFin').value,'auto_pf','Home Equity PF: I
 assert.ok(ctxEncargos.calcularEncargosFinanciamento('capital_giro',100000,18.16,60,'price').iof>0);
 camposEncargos.get('perfilTomadorFin').value='pj';
 ctxEncargos.alterarPerfilTomadorFin();
-assert.equal(camposEncargos.get('iofModoFin').value,'manual','Home Equity PJ: IOF da proposta');
+assert.equal(camposEncargos.get('iofModoFin').value,'auto_pj','Home Equity PJ: IOF automático pela regra geral');
+assert.ok(ctxEncargos.calcularEncargosFinanciamento('capital_giro',100000,15.25,60,'price').iof>0);
+assert.equal(ctxEncargos.calcularEncargosFinanciamento('capital_giro',100000,15.25,60,'price').iof,ctxEncargos.calcularIOFEstimadoPessoaFisica(100000,15.25,60,'price'));
 camposEncargos.get('produto').value='auto';
 camposEncargos.get('produto').value='auto';
 ctxEncargos.prepararEncargosFinanciamento();
@@ -406,7 +408,7 @@ const camposLink=new Map([
  ['subBlocoReduzida',{style:{display:'none'}}],
  ['avisoGerador',{textContent:''}],
  ['linkGerado',{value:''}],
- ['iofModoFin',{value:'auto_pf',tagName:'SELECT',options:[{value:'isento'},{value:'auto_pf'},{value:'manual'}]}],
+ ['iofModoFin',{value:'auto_pf',tagName:'SELECT',options:[{value:'isento'},{value:'auto_pf'},{value:'auto_pj'},{value:'manual'}]}],
  ['seguroPrestamistaFin',{value:'100',type:'number'}],
  ['tarifaAvaliacaoFin',{value:'500',type:'number'}],
  ['financiarEncargosFin',{checked:true,type:'checkbox'}],
