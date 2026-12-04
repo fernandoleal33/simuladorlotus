@@ -975,9 +975,9 @@
             prepararEncargosFinanciamento();
             atualizarTaxaCenario();
             document.getElementById('painelIndices').style.display=prod==='investimento'?'block':'none';
-            document.getElementById('tabelaUnifisa').style.display=['imovel','auto','moto','pesados','maquinario','luxo','embarcacao','capital_giro'].includes(prod)?'block':'none';
+            document.getElementById('tabelaUnifisa').style.display=['imovel','auto','moto','pesados','maquinario','luxo','embarcacao','capital_giro','servicos'].includes(prod)?'block':'none';
             document.getElementById('blocoCreditoEmpresarial').style.display=prod==='capital_giro'?'block':'none';
-            document.getElementById('planoUnifisa').value='';
+            document.getElementById('planoUnifisa').value=['moto','servicos'].includes(prod)?'gamma':'';
             atualizarTabelaUnifisa();
             document.getElementById('ativarReduzida').checked=false;
             if(prod==='investimento'){preencherPlanosPatrimoniais();document.getElementById('planoUnifisa').value=document.getElementById('planoPatrimonial').value;document.getElementById('prazoConsorcio').value=240;sincronizarPrazoPatrimonial();}
