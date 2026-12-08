@@ -52,6 +52,15 @@ for(const sistema of ['sac','price']){
  if(sistema==='sac')assert.ok(caso.primeira>caso.ultima,'SAC decrescente');
  else perto(caso.primeira,caso.ultima);
 }
+// Com índice constante, cada parcela corresponde à parcela-base corrigida até seu mês.
+for(const sistema of ['sac','price']){
+ const base=sim(120000,15,120,sistema);
+ const indiceMensal=(Math.pow(1.05,1/12)-1)*100;
+ const corrigida=sim(120000,15,120,sistema,indiceMensal);
+ perto(corrigida.primeira,base.primeira*(1+indiceMensal/100));
+ perto(corrigida.ultima,base.ultima*Math.pow(1.05,10));
+ assert.ok(corrigida.total>base.total);
+}
 const sac=sim(240000,12,360,'sac',0);
 const price=sim(240000,12,360,'price',0);
 assert.ok(sac.total<price.total,'SAC deve ter juros totais menores nas mesmas condições');
@@ -357,7 +366,7 @@ for(const id of ['valIOFFin','valTarifasFin','valSaldoFin','valInicialFin','valS
  assert.ok(html.includes('id="'+id+'"'),'Campo de encargos ausente: '+id);
 }
 assert.match(html,/custoFin=valorEntrada\+custosFin\.pagoAVista\+totalParcelasFin/);
-assert.match(html,/desenharGraficoComparativo\([^\n]+custosFin\.pagoAVista,custosFin\.encargosMensais\)/);
+assert.match(html,/desenharGraficoComparativo\([^\n]+custosFin\.pagoAVista,custosFin\.encargosMensais,correcaoMensal\)/);
 console.log('IOF, seguros, tarifas, saldo financiado e desembolso total conferidos.');
 assert.match(html,/id="blocoEncargosFinanciamento" hidden aria-hidden="true" style="display:none"/);
 assert.ok(!html.includes('Detalhar seguros e tarifas (estimativas editáveis)'));

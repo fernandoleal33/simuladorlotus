@@ -48,11 +48,11 @@
       try {
         const u=new URL(location.href);
         const packed=u.searchParams.get('v1');
-        const keys=["credito","prazoConsorcio","prazoFin","planoUnifisa","taxaAdmAnual","fundoReservaPct","seguroMensalPct","mesContemplacao","lanceLivre","lanceEmbutidoPct","tipoAbatimento","ativarReduzida","parcelaReduzida","entradaPct","jurosBanco","sistemaFin","bancoFin","bancoAuto","bancoEspecial","modalidadeEmprestimo","linhaCreditoRural","ajustarTaxaCenario","indiceOficial","taxaOficial","anosIndice","vincularPrazoPatrimonial","mesRetiradaIndice","valorizacaoIndice","iofModoFin","iofManualFin","seguroMIPFin","seguroDFIFin","seguroPrestamistaFin","seguroBemFin","tarifaAvaliacaoFin","tarifaCadastroFin","registroFin","outrasTarifasFin","tarifaAdmMensalFin","financiarEncargosFin","encargosAutomaticosFin","tipoImovelFin","perfilTomadorFin","bancoHome"];
+        const keys=["credito","prazoConsorcio","prazoFin","planoUnifisa","taxaAdmAnual","fundoReservaPct","seguroMensalPct","mesContemplacao","lanceLivre","lanceEmbutidoPct","tipoAbatimento","ativarReduzida","parcelaReduzida","entradaPct","jurosBanco","sistemaFin","bancoFin","bancoAuto","bancoEspecial","modalidadeEmprestimo","linhaCreditoRural","ajustarTaxaCenario","indiceOficial","taxaOficial","anosIndice","vincularPrazoPatrimonial","mesRetiradaIndice","valorizacaoIndice","iofModoFin","iofManualFin","seguroMIPFin","seguroDFIFin","seguroPrestamistaFin","seguroBemFin","tarifaAvaliacaoFin","tarifaCadastroFin","registroFin","outrasTarifasFin","tarifaAdmMensalFin","financiarEncargosFin","encargosAutomaticosFin","tipoImovelFin","perfilTomadorFin","bancoHome","ipcaHome","competenciaHome"];
         const v2=u.searchParams.get('s');
         if(v2!==null){
           const data=JSON.parse(descompactarV2(v2));
-          if(!Array.isArray(data)||data.length!==5||!Array.isArray(data[4])||![keys.length-1,keys.length].includes(data[4].length))return;
+          if(!Array.isArray(data)||data.length!==5||!Array.isArray(data[4])||![keys.length-3,keys.length-2,keys.length].includes(data[4].length))return;
           const [nome,fone,produto,unidade,valores]=data;
           if(typeof nome!=='string'||typeof fone!=='string'||typeof produto!=='string'||!['a','m'].includes(unidade)||valores.some(v=>v!==null&&(typeof v!=='string'||v.length>80)))return;
           u.searchParams.delete('s');
@@ -68,7 +68,7 @@
         if(packed===null)return;
 
         const values=packed.split('~');
-        if(values.length!==keys.length-1)return;
+        if(values.length!==keys.length-3)return;
         keys.slice(0,values.length).forEach((key,i)=>{if(values[i]!=='!')u.searchParams.set('s_'+key,decodeURIComponent(values[i]));});
         u.searchParams.delete('v1');
         u.searchParams.set('sim','1');
@@ -428,6 +428,12 @@
                                     <option value="manual">Outra proposta</option>
                                 </select>
                             </div>
+                            <div id="blocoIpcaHome" hidden>
+                                <label for="ipcaHome" class="block text-xs text-slate-300">IPCA anual usado na projeção (%)</label>
+                                <input id="ipcaHome" value="4.63" type="number" step="0.01" min="-99" max="100" oninput="document.getElementById('competenciaHome').value='manual';calcular()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                                <input id="competenciaHome" value="10/2026" type="hidden">
+                                <p id="resumoIpcaHome" role="status" class="text-xs text-amber-200"></p>
+                            </div>
                             <div id="blocoTomadorFin" style="display:none">
                                 <label for="perfilTomadorFin" class="block text-xs text-slate-300 mb-1">Tomador do crédito com garantia</label>
                                 <select id="perfilTomadorFin" onchange="alterarPerfilTomadorFin()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-white">
@@ -559,7 +565,7 @@
                     <div class="flex flex-wrap gap-4 text-xs mb-3"><span class="text-emerald-400">━━ Consórcio</span><span class="text-rose-400">━━ Financiamento</span></div>
                     <svg id="graficoComparativo" viewBox="0 0 700 290" role="img" aria-label="Gráfico de linhas do desembolso acumulado por mês" style="display:block;width:100%;height:auto;max-height:350px"></svg>
                     <p id="graficoComparativoResumo" class="text-xs text-slate-300 mt-2"></p>
-                    <p class="text-xs text-slate-400 mt-2">Valores nominais ilustrativos, incluindo somente custos informados (IOF, seguros e tarifas). Não representam CET formal nem contemplação garantida; curvas não incluem reajustes futuros.</p>
+                    <p class="text-xs text-slate-400 mt-2">Valores nominais ilustrativos, incluindo somente custos informados (IOF, seguros e tarifas). Não representam CET formal nem contemplação garantida.</p>
                 </section>
                 <!-- Detailed Breakdown Box -->
                 <div class="bg-slate-800/60 border border-slate-700/60 p-5 rounded-2xl">
@@ -587,7 +593,7 @@
                             <div class="flex justify-between py-1 border-b border-slate-800"><span class="text-slate-400">IOF:</span> <strong id="valIOFFin">R$ 0</strong></div>
                             <div class="flex justify-between py-1 border-b border-slate-800"><span class="text-slate-400">Seguros:</span> <strong id="valSegurosFin">R$ 0</strong></div>
                             <div class="flex justify-between py-1 border-b border-slate-800"><span class="text-slate-400">Tarifas e despesas:</span> <strong id="valTarifasFin">R$ 0</strong></div>
-                            <div class="flex justify-between py-1 border-b border-slate-800"><span class="text-slate-400">Juros totais:</span> <strong id="valJurosBanco" class="text-red-400">R$ 0</strong></div>
+                            <div class="flex justify-between py-1 border-b border-slate-800"><span class="text-slate-400" id="rotuloJurosTotais">Juros totais:</span> <strong id="valJurosBanco" class="text-red-400">R$ 0</strong></div>
                             <div class="flex justify-between py-1 border-b border-slate-800"><span class="text-slate-400">Total das parcelas:</span> <strong id="valTotalParcelasFin">R$ 0</strong></div>
                             <div class="flex justify-between py-1 pt-1"><span class="text-slate-200 font-semibold">Desembolso total estimado:</span> <strong id="valCustoBanco" class="text-white">R$ 0</strong></div>
                             <p class="text-[10px] text-slate-400">Valores estimados; “A confirmar” não integra o total. Não é o CET oficial.</p>
@@ -904,7 +910,7 @@
                 campo.value=mensal?((Math.pow(1+mensal/100,12)-1)*100).toFixed(2):'';
                 nota.textContent=mensal?'Referência PF a partir de '+mensal.toFixed(2).replace('.',',')+'% a.m. A taxa anual pode ser ajustada conforme a proposta.':'Informe a taxa anual da proposta para calcular.';
                 if(banco==='caixa' && mensal)nota.textContent+=' Referência divulgada em julho de 2025. Confirme a condição vigente.';
-                if(banco==='interIpca')nota.textContent+=' A simulação considera apenas os juros, sem projetar o IPCA.';
+                if(banco==='interIpca')nota.textContent+=' O saldo é corrigido mensalmente pelo IPCA projetado.';
                 if(banco==='interFixo')nota.textContent+=' Prazo anunciado de até 120 meses.';
             }else if(modo==='rural'){
                 const campoLinha=document.getElementById('linhaCreditoRural');
@@ -1209,7 +1215,7 @@
         function calcularFinanciamento(principal, taxaAnualPct, meses, sistema, trMensalPct=0) {
             if (principal <= 0 || meses <= 0) return { primeira:0, ultima:0, juros:0, total:0 };
             const i = Math.pow(1 + Math.max(0,taxaAnualPct)/100, 1/12) - 1; // taxa efetiva mensal equivalente
-            const tr = Math.max(0,trMensalPct)/100;
+            const tr = trMensalPct/100;
             let total=0, primeira=0, ultima=0, saldo=principal;
             if (sistema === 'sac') {
                 for (let m=1; m<=meses; m++) {
@@ -1229,9 +1235,9 @@
                     saldo=Math.max(0,saldo-(parcela-saldo*i));
                 }
             }
-            return { primeira, ultima, juros:Math.max(0,total-principal), total };
+            return { primeira, ultima, juros:total-principal, total };
         }
-        function desenharGraficoComparativo(cons,fin,prazoCons,prazoFin,entrada,mesCont,parcelaAntes,adicionalInicial,mesesAntecipados,parcelaDepois,lanceProprio,sistema,principal,jurosAnual,despesasIniciaisAVista=0,adicionalMensal=0) {
+        function desenharGraficoComparativo(cons,fin,prazoCons,prazoFin,entrada,mesCont,parcelaAntes,adicionalInicial,mesesAntecipados,parcelaDepois,lanceProprio,sistema,principal,jurosAnual,despesasIniciaisAVista=0,adicionalMensal=0,correcaoMensal=0) {
             const svg=document.getElementById('graficoComparativo');
             if(!svg)return;
             const NS='http://www.w3.org/2000/svg',W=700,H=290,L=76,R=18,T=15,B=43;
@@ -1246,13 +1252,16 @@
                     acumuladoCons=Math.min(cons,acumuladoCons);
                 }
                 if(m<=prazoFin&&(principal>0||adicionalMensal>0)){
+                    saldo*=1+correcaoMensal/100;
                     let parcela=0;
                     if(sistema==='sac'){
                         const amort=saldo/(prazoFin-m+1);
                         parcela=amort+saldo*a;
                         saldo=Math.max(0,saldo-amort);
                     }else{
-                        parcela=a===0?principal/prazoFin:principal*a/(1-Math.pow(1+a,-prazoFin));
+                        const restantes=prazoFin-m+1;
+                        parcela=a===0?saldo/restantes:saldo*a/(1-Math.pow(1+a,-restantes));
+                        saldo=Math.max(0,saldo-(parcela-saldo*a));
                     }
                     acumuladoFin+=parcela+adicionalMensal;
                 }
@@ -1279,7 +1288,18 @@
         function calcular() {
             const home=document.getElementById('produto').value==='capital_giro' && document.getElementById('modalidadeEmprestimo').value==='home';
             const taxaHome=document.getElementById('jurosBanco');
-            const faltaTaxa=home && (taxaHome.value==='' || !taxaHome.validity.valid);
+            const indexado=home && document.getElementById('bancoHome').value==='interIpca';
+            const indice=document.getElementById('ipcaHome');
+            const competencia=document.getElementById('competenciaHome').value;
+            document.getElementById('blocoIpcaHome').hidden=!indexado;
+            const faltaIndice=indexado && (indice.value==='' || !indice.validity.valid);
+            const faltaTaxa=faltaIndice || (home && (taxaHome.value==='' || !taxaHome.validity.valid));
+            document.getElementById('avisoTaxaHome').textContent=faltaIndice?'Informe o IPCA anual para ver a projeção.':'Informe a taxa anual da proposta para ver a comparação.';
+            if(indexado){
+                const origem=/^\d{2}\/\d{4}$/.test(competencia)?'IPCA acumulado em 12 meses até '+competencia+'. ':'Cenário manual. ';
+                const combinada=((1+Number(taxaHome.value)/100)*(1+Number(indice.value)/100)-1)*100;
+                document.getElementById('resumoIpcaHome').textContent=faltaIndice?'Aguardando o índice do Banco Central. Você também pode informar uma estimativa.':origem+'O cenário mantém esse índice durante o prazo.'+(faltaTaxa?'':' Juros e correção equivalem a '+combinada.toLocaleString('pt-BR',{maximumFractionDigits:2})+'% a.a.');
+            }
             document.getElementById('comparacaoComTaxa').hidden=faltaTaxa;
             document.getElementById('avisoTaxaHome').hidden=!faltaTaxa;
             if(faltaTaxa){window.__simulacaoAtual=null;return;}
@@ -1363,7 +1383,8 @@
             const jurosAA=jurosEmUnidadeAnual(produto,document.getElementById('modalidadeEmprestimo').value)?jurosInformados:(Math.pow(1+jurosInformados/100,12)-1)*100;
             const sistema=document.getElementById('sistemaFin').value;
             const custosFin=calcularEncargosFinanciamento(produto,principalFin,jurosAA,prazoFin,sistema);
-            const fin=calcularFinanciamento(custosFin.saldoFinanciado,jurosAA,prazoFin,sistema,0);
+            const correcaoMensal=indexado?100*(Math.pow(1+Number(indice.value)/100,1/12)-1):0;
+            const fin=calcularFinanciamento(custosFin.saldoFinanciado,jurosAA,prazoFin,sistema,correcaoMensal);
             const totalParcelasFin=fin.total+custosFin.totalSeguros+custosFin.totalAdministracao;
             const custoFin=valorEntrada+custosFin.pagoAVista+totalParcelasFin;
             const diferenca=custoFin-desembolsoCons;
@@ -1379,6 +1400,7 @@
             document.getElementById('valInicialFin').textContent=fmt(valorEntrada+custosFin.pagoAVista);
             document.getElementById('valParcBanco').textContent=fmt(fin.primeira+custosFin.encargosMensais);
             document.getElementById('valUltParcBanco').textContent=fmt(fin.ultima+custosFin.encargosMensais);
+            document.getElementById('rotuloJurosTotais').textContent=indexado?'Juros e correção pelo IPCA:':'Juros totais:';
             document.getElementById('valJurosBanco').textContent=fmt(fin.juros);
             document.getElementById('valSegurosFin').textContent=fmt(custosFin.totalSeguros);
             document.getElementById('valAdmFin').textContent=fmt(custosFin.totalAdministracao);
@@ -1415,7 +1437,7 @@
             document.getElementById('valLanceEmbutidoResumo').textContent=fmt(embutidoAplicado);
             document.getElementById('valCreditoLiquido').textContent=fmt(creditoLiquido);
             document.getElementById('valCustoConsorcio').textContent=fmt(desembolsoCons);
-            if(prazoPlanoValido&&credito>0)desenharGraficoComparativo(desembolsoCons,custoFin,prazoCons,prazoFin,valorEntrada,mesCont,parcelaReduzida,adicionalInicial,mesesTaxaAntecipada,parcelaPos,lanceProprioAplicado,sistema,custosFin.saldoFinanciado,jurosAA,custosFin.pagoAVista,custosFin.encargosMensais);
+            if(prazoPlanoValido&&credito>0)desenharGraficoComparativo(desembolsoCons,custoFin,prazoCons,prazoFin,valorEntrada,mesCont,parcelaReduzida,adicionalInicial,mesesTaxaAntecipada,parcelaPos,lanceProprioAplicado,sistema,custosFin.saldoFinanciado,jurosAA,custosFin.pagoAVista,custosFin.encargosMensais,correcaoMensal);
             else {document.getElementById('graficoComparativo').replaceChildren();document.getElementById('graficoComparativoResumo').textContent='Ajuste o crédito ou prazo para exibir a comparação.';}
             
             document.getElementById('divSubTituloFin').textContent=produto==='servicos'?`Empréstimo pessoal (${sistema.toUpperCase()})`:produto==='capital_giro'?`Empréstimo empresarial (${sistema.toUpperCase()})`:`Financiamento (${sistema.toUpperCase()})`;
@@ -1495,11 +1517,20 @@
             if(!r.ok)throw Error('Falha de consulta');
             const pontos=await r.json();
             if(!Array.isArray(pontos)||pontos.length!==12)throw Error('Dados incompletos');
+            if(pontos.some(p=>!p || !/^\d{2}\/\d{2}\/\d{4}$/.test(p.data) || p.valor==null || String(p.valor).trim()===''))throw Error('Série inválida');
             const anual=(pontos.reduce((a,p)=>a*(1+Number(p.valor)/100),1)-1)*100;
             if(!Number.isFinite(anual))throw Error('Taxa inválida');
             return {anual,data:pontos[11].data};
           }));
           resultados.forEach((r,i)=>{if(r.status==='fulfilled')historicoIndices[codigos[i]]=r.value;else delete historicoIndices[codigos[i]];});
+          const competencia=document.getElementById('competenciaHome');
+          const ipca=historicoIndices['433'];
+          const compartilhado=new URLSearchParams(location.search).has('s_ipcaHome');
+          if(ipca && competencia.value!=='manual' && !compartilhado){
+            document.getElementById('ipcaHome').value=ipca.anual.toFixed(2);
+            competencia.value=ipca.data.slice(3);
+            if(document.getElementById('produto').value==='capital_giro')calcular();
+          }
           atualizarIndice();
         }
         function atualizarIndice(){
@@ -1793,7 +1824,7 @@
           'valorizacaoIndice','iofModoFin','iofManualFin','seguroMIPFin','seguroDFIFin',
           'seguroPrestamistaFin','seguroBemFin','tarifaAvaliacaoFin','tarifaCadastroFin',
           'registroFin','outrasTarifasFin','tarifaAdmMensalFin','financiarEncargosFin',
-          'encargosAutomaticosFin','tipoImovelFin','perfilTomadorFin','bancoHome'
+          'encargosAutomaticosFin','tipoImovelFin','perfilTomadorFin','bancoHome','ipcaHome','competenciaHome'
         ];
         // A personalização e o compartilhamento são iguais para o administrador e para qualquer consultor.
         function limparLinkCompartilhado(){
@@ -1813,7 +1844,7 @@
             url.searchParams.set('whatsapp',dados.numero);
             if(modo==='simulacao'){
               calcular();
-              if(document.getElementById('produto').value==='capital_giro' && !document.getElementById('avisoTaxaHome').hidden)throw new Error('Informe a taxa anual da proposta antes de compartilhar.');
+              if(document.getElementById('produto').value==='capital_giro' && !document.getElementById('avisoTaxaHome').hidden)throw new Error('Complete os parâmetros do Home Equity antes de compartilhar.');
               url.searchParams.set('sim','1');
               url.searchParams.set('jurosUnidade',jurosEmUnidadeAnual(document.getElementById('produto').value,document.getElementById('modalidadeEmprestimo').value)?'anual':'mensal');
               url.searchParams.set('produto',document.getElementById('produto').value);
