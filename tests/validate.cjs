@@ -191,6 +191,13 @@ for(const [banco,mensal] of Object.entries({santander:1.12,interFixo:1.50,interI
  ctxRural.atualizarEmprestimoEmpresarial();
  perto(Number(camposRurais.get('jurosBanco').value),((1+mensal/100)**12-1)*100,0.005);
 }
+camposRurais.get('bancoHome').value='santander';
+camposRurais.get('perfilTomadorFin').value='pj';
+ctxRural.atualizarEmprestimoEmpresarial();
+perto(Number(camposRurais.get('jurosBanco').value),((1.0139)**12-1)*100,0.005);
+camposRurais.get('perfilTomadorFin').value='pf';
+ctxRural.atualizarEmprestimoEmpresarial();
+perto(Number(camposRurais.get('jurosBanco').value),((1.0112)**12-1)*100,0.005);
 camposRurais.get('bancoHome').value='itau';
 ctxRural.atualizarEmprestimoEmpresarial();
 assert.equal(camposRurais.get('jurosBanco').value,'');
