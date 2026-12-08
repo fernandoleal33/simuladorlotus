@@ -909,7 +909,15 @@
                 const pf=document.getElementById('perfilTomadorFin').value==='pf';
                 // Santander Empresas, Useimóvel: https://www.santander.com.br/useimovel
                 const mensaisPJ={santander:1.39};
-                const mensal=(pf?mensais:mensaisPJ)[banco];
+                const referencias=pf?mensais:mensaisPJ;
+                for(const opcao of document.getElementById('bancoHome').options){
+                    opcao.dataset.nome ||= opcao.textContent.replace(' — informar taxa','');
+                    const referencia=referencias[opcao.value];
+                    const anual=referencia?((1+referencia/100)**12-1)*100:null;
+                    const detalhe=anual===null?'informar taxa':anual.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'% a.a.'+(opcao.value==='interIpca'?' + IPCA':'');
+                    opcao.textContent=opcao.dataset.nome+' — '+detalhe;
+                }
+                const mensal=referencias[banco];
                 campo.value=mensal?((Math.pow(1+mensal/100,12)-1)*100).toFixed(2):'';
                 const perfil=pf?'PF':'PJ';
                 nota.textContent=mensal?'Referência '+perfil+(banco==='santander'?(pf?' · Usecasa':' · Useimóvel'):'')+' a partir de '+mensal.toFixed(2).replace('.',',')+'% a.m. A taxa anual pode ser ajustada conforme a proposta.':'Sem taxa pública confirmada para este perfil. Informe a taxa anual da proposta.';

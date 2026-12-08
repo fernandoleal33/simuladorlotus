@@ -156,7 +156,7 @@ const camposRurais=new Map([
  ['produto',{value:'capital_giro'}],
  ['modalidadeEmprestimo',{value:'rural'}],
  ['linhaCreditoRural',{value:'pronamp'}],
- ['bancoHome',{value:'santander'}],
+ ['bancoHome',{value:'santander',options:['santander','bradesco','caixa','interIpca','bb'].map(value=>({value,textContent:value,dataset:{}}))}],
  ['seletorHome',{style:{}}],
  ['jurosBanco',{value:''}],
  ['notaEmprestimo',{textContent:''}],
@@ -192,6 +192,7 @@ for(const [banco,mensal] of Object.entries({santander:1.12,interFixo:1.50,interI
  perto(Number(camposRurais.get('jurosBanco').value),((1+mensal/100)**12-1)*100,0.005);
 }
 camposRurais.get('bancoHome').value='santander';
+assert.match(camposRurais.get('bancoHome').options.find(o=>o.value==='bradesco').textContent,/% a\.a\./);
 camposRurais.get('perfilTomadorFin').value='pj';
 ctxRural.atualizarEmprestimoEmpresarial();
 perto(Number(camposRurais.get('jurosBanco').value),((1.0139)**12-1)*100,0.005);
