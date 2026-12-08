@@ -48,11 +48,11 @@
       try {
         const u=new URL(location.href);
         const packed=u.searchParams.get('v1');
-        const keys=["credito","prazoConsorcio","prazoFin","planoUnifisa","taxaAdmAnual","fundoReservaPct","seguroMensalPct","mesContemplacao","lanceLivre","lanceEmbutidoPct","tipoAbatimento","ativarReduzida","parcelaReduzida","entradaPct","jurosBanco","sistemaFin","bancoFin","bancoAuto","bancoEspecial","modalidadeEmprestimo","linhaCreditoRural","ajustarTaxaCenario","indiceOficial","taxaOficial","anosIndice","vincularPrazoPatrimonial","mesRetiradaIndice","valorizacaoIndice","iofModoFin","iofManualFin","seguroMIPFin","seguroDFIFin","seguroPrestamistaFin","seguroBemFin","tarifaAvaliacaoFin","tarifaCadastroFin","registroFin","outrasTarifasFin","tarifaAdmMensalFin","financiarEncargosFin","encargosAutomaticosFin","tipoImovelFin","perfilTomadorFin"];
+        const keys=["credito","prazoConsorcio","prazoFin","planoUnifisa","taxaAdmAnual","fundoReservaPct","seguroMensalPct","mesContemplacao","lanceLivre","lanceEmbutidoPct","tipoAbatimento","ativarReduzida","parcelaReduzida","entradaPct","jurosBanco","sistemaFin","bancoFin","bancoAuto","bancoEspecial","modalidadeEmprestimo","linhaCreditoRural","ajustarTaxaCenario","indiceOficial","taxaOficial","anosIndice","vincularPrazoPatrimonial","mesRetiradaIndice","valorizacaoIndice","iofModoFin","iofManualFin","seguroMIPFin","seguroDFIFin","seguroPrestamistaFin","seguroBemFin","tarifaAvaliacaoFin","tarifaCadastroFin","registroFin","outrasTarifasFin","tarifaAdmMensalFin","financiarEncargosFin","encargosAutomaticosFin","tipoImovelFin","perfilTomadorFin","bancoHome"];
         const v2=u.searchParams.get('s');
         if(v2!==null){
           const data=JSON.parse(descompactarV2(v2));
-          if(!Array.isArray(data)||data.length!==5||!Array.isArray(data[4])||data[4].length!==keys.length)return;
+          if(!Array.isArray(data)||data.length!==5||!Array.isArray(data[4])||![keys.length-1,keys.length].includes(data[4].length))return;
           const [nome,fone,produto,unidade,valores]=data;
           if(typeof nome!=='string'||typeof fone!=='string'||typeof produto!=='string'||!['a','m'].includes(unidade)||valores.some(v=>v!==null&&(typeof v!=='string'||v.length>80)))return;
           u.searchParams.delete('s');
@@ -61,15 +61,15 @@
           u.searchParams.set('produto',produto);
           u.searchParams.set('jurosUnidade',unidade==='a'?'anual':'mensal');
           u.searchParams.set('sim','1');
-          keys.forEach((key,i)=>{if(valores[i]!==null)u.searchParams.set('s_'+key,valores[i]);});
+          keys.slice(0,valores.length).forEach((key,i)=>{if(valores[i]!==null)u.searchParams.set('s_'+key,valores[i]);});
           history.replaceState(history.state,'',u.toString());
           return;
         }
         if(packed===null)return;
 
         const values=packed.split('~');
-        if(values.length!==keys.length)return;
-        keys.forEach((key,i)=>{if(values[i]!=='!')u.searchParams.set('s_'+key,decodeURIComponent(values[i]));});
+        if(values.length!==keys.length-1)return;
+        keys.slice(0,values.length).forEach((key,i)=>{if(values[i]!=='!')u.searchParams.set('s_'+key,decodeURIComponent(values[i]));});
         u.searchParams.delete('v1');
         u.searchParams.set('sim','1');
         history.replaceState(history.state,'',u.toString());
@@ -415,6 +415,19 @@
                                 <option value="rural">Crédito rural / agrário — escolher linha</option>
                                 <option value="pronampe">Pronampe — micro e pequenas empresas</option>
                             </select>
+                            <div id="seletorHome" style="display:none">
+                                <label for="bancoHome" class="block text-xs text-slate-300 mb-1">Banco do Home Equity</label>
+                                <select id="bancoHome" onchange="atualizarEmprestimoEmpresarial()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                                    <option value="santander">Santander — Usecasa</option>
+                                    <option value="interFixo">Inter — prefixado</option>
+                                    <option value="interIpca">Inter — juros + IPCA</option>
+                                    <option value="bradesco">Bradesco — Credimóvel</option>
+                                    <option value="caixa">CAIXA</option>
+                                    <option value="bb">Banco do Brasil — informar taxa</option>
+                                    <option value="itau">Itaú — informar taxa</option>
+                                    <option value="manual">Outra proposta</option>
+                                </select>
+                            </div>
                             <div id="blocoTomadorFin" style="display:none">
                                 <label for="perfilTomadorFin" class="block text-xs text-slate-300 mb-1">Tomador do crédito com garantia</label>
                                 <select id="perfilTomadorFin" onchange="alterarPerfilTomadorFin()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-white">
@@ -523,6 +536,8 @@
 <div id="resultadoIndice" class="space-y-3 text-sm"></div>
 <p class="text-xs text-slate-400">Projeções nominais e ilustrativas. Parcela informada manualmente, sem reajustes futuros; não substitui proposta comercial. Não inclui tributos, despesas de aquisição, lances, seguros e outros custos não informados. A aquisição depende de contemplação e das regras contratuais.</p>
 </section>
+                <p id="avisoTaxaHome" role="status" hidden>Informe a taxa anual da proposta para ver a comparação.</p>
+                <div id="comparacaoComTaxa" class="space-y-4">
                  <!-- Top Summary Cards -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="bg-slate-800/60 border border-slate-700/60 p-4 rounded-xl">
@@ -587,6 +602,7 @@
                 </div>
 
 
+                </div>
                 <!-- Investment Yield Explanation Box -->
                 <div id="blocoExplicacaoInvestimento" class="bg-slate-800/60 border border-slate-700/60 p-5 rounded-2xl space-y-3" style="display:none;">
                     <h3 class="text-sm font-semibold text-teal-400 flex items-center gap-2">
@@ -879,18 +895,28 @@
             blocoRural.style.display=modo==='rural'?'block':'none';
             document.getElementById('blocoTomadorFin').style.display=(modo==='home'||modo==='veiculo')?'block':'none';
             document.getElementById('ajustarTaxaCenario').checked=false;
-            if(modo==='rural'){
+            document.getElementById('seletorHome').style.display=modo==='home'?'block':'none';
+            if(modo==='home'){
+                const banco=document.getElementById('bancoHome').value;
+                // Referências PF conferidas nas páginas oficiais dos produtos em 08/12/2026.
+                const mensais={santander:1.12,interFixo:1.50,interIpca:1.19,bradesco:1.59,caixa:1.32};
+                const mensal=document.getElementById('perfilTomadorFin').value==='pf'?mensais[banco]:null;
+                campo.value=mensal?((Math.pow(1+mensal/100,12)-1)*100).toFixed(2):'';
+                nota.textContent=mensal?'Referência PF a partir de '+mensal.toFixed(2).replace('.',',')+'% a.m. A taxa anual pode ser ajustada conforme a proposta.':'Informe a taxa anual da proposta para calcular.';
+                if(banco==='caixa' && mensal)nota.textContent+=' Referência divulgada em julho de 2025. Confirme a condição vigente.';
+                if(banco==='interIpca')nota.textContent+=' A simulação considera apenas os juros, sem projetar o IPCA.';
+                if(banco==='interFixo')nota.textContent+=' Prazo anunciado de até 120 meses.';
+            }else if(modo==='rural'){
                 const campoLinha=document.getElementById('linhaCreditoRural');
                 const linha=linhasCreditoRural[campoLinha.value]||linhasCreditoRural.pronamp;
                 campo.value=linha.taxa.toFixed(2);
                 nota.textContent='Plano Safra 2026/2027 — '+linha.nome+': referência '+linha.taxa.toFixed(2).replace('.',',')+'% a.a. da LINHA, não cotação de banco. Depende de enquadramento, finalidade e disponibilidade. Carência, indexadores, seguros e CET devem ser confirmados na proposta.';
             }else{
                 const dados={
-                    home:{taxa:15.25,nota:'HIPÓTESE de referência PF/PJ: 15,25% a.a. (1,19% a.m., taxa inicial divulgada pelo Inter para PF), mais IPCA quando contratado. A simulação não projeta o IPCA nesta linha; taxa PJ, encargos e CET dependem da proposta.'},
                     veiculo:{taxa:23.87,nota:'HIPÓTESE ilustrativa: 1,80% a.m., NÃO é taxa média verificada para refinanciamento de veículos. Confirmar garantias e CET.'},
                     pronampe:{taxa:19.75,nota:'Pronampe: TETO de referência Selic + adicional legal, equivalente a 19,75% a.a. Pode variar; não é oferta nem CET. Verifique as condições e o prazo máximo de 72 meses.'}
                 };
-                const referencia=dados[modo]||dados.home;
+                const referencia=dados[modo];
                 campo.value=(anual?referencia.taxa:taxaMensalEquivalente(referencia.taxa)).toFixed(2);
                 nota.textContent=referencia.nota;
             }
@@ -954,7 +980,7 @@
                 maquinario:'Taxa inicial de maquinários é HIPÓTESE ilustrativa, não média bancária verificada. Em FINAME, confira remuneração do agente.',
                 embarcacao:'Taxa inicial náutica é HIPÓTESE ilustrativa, não média bancária verificada. Confirme proposta e CET.',
                 servicos:'Empréstimo pessoal não consignado PF, sem entrada. Referências BCB editáveis; confirme a proposta.',
-                capital_giro:'Selecione a modalidade. Taxas de empréstimos com garantia são hipóteses; taxas rurais dependem da linha e do enquadramento.'
+                capital_giro:'Selecione a modalidade. No Home Equity, escolha o banco. No crédito rural, escolha a linha.'
             };
             document.getElementById('txtTipoFinanciamento').textContent=avisosPorProduto[prod]||'Taxa editável. As médias de referência não são CET e podem excluir indexadores, seguros, tarifas e demais encargos.';
             document.getElementById('prazoConsorcio').value=p.pc;
@@ -1104,6 +1130,10 @@
             atualizarVisibilidadeEncargosFinanciamento();
         }
         function alterarPerfilTomadorFin(){
+            if(document.getElementById('produto').value==='capital_giro' && document.getElementById('modalidadeEmprestimo').value==='home'){
+                atualizarEmprestimoEmpresarial();
+                return;
+            }
             sincronizarIOFConformeFinalidade();
             calcular();
         }
@@ -1247,6 +1277,12 @@
             document.getElementById('graficoComparativoResumo').textContent='Ao final: consórcio '+fmt(cons)+' | financiamento '+fmt(fin)+'. Compare também o prazo e o crédito líquido de cada opção.';
         }
         function calcular() {
+            const home=document.getElementById('produto').value==='capital_giro' && document.getElementById('modalidadeEmprestimo').value==='home';
+            const taxaHome=document.getElementById('jurosBanco');
+            const faltaTaxa=home && (taxaHome.value==='' || !taxaHome.validity.valid);
+            document.getElementById('comparacaoComTaxa').hidden=faltaTaxa;
+            document.getElementById('avisoTaxaHome').hidden=!faltaTaxa;
+            if(faltaTaxa){window.__simulacaoAtual=null;return;}
             if(document.getElementById('produto').value==='investimento'){calcularIndice();return;}
             atualizarTaxaCenario();
             const produtoEl=document.getElementById('produto');
@@ -1447,7 +1483,7 @@
             document.getElementById('textoDiferencas').innerHTML=resumo;
             // Mantém a área antiga de investimento oculta: projeções de valorização/aluguel não são retorno garantido.
             document.getElementById('blocoExplicacaoInvestimento').style.display='none';
-            const bancoSelecionado = produto === 'imovel' ? document.getElementById('bancoFin').selectedOptions[0].text : ['auto','moto','luxo'].includes(produto) ? document.getElementById('bancoAuto').selectedOptions[0].text : ['pesados','maquinario','embarcacao','servicos'].includes(produto) ? (document.getElementById('bancoEspecial').selectedOptions[0]?.text || 'Taxa personalizada') : 'Taxa personalizada';
+            const bancoSelecionado = home ? document.getElementById('bancoHome').selectedOptions[0].text : produto === 'imovel' ? document.getElementById('bancoFin').selectedOptions[0].text : ['auto','moto','luxo'].includes(produto) ? document.getElementById('bancoAuto').selectedOptions[0].text : ['pesados','maquinario','embarcacao','servicos'].includes(produto) ? (document.getElementById('bancoEspecial').selectedOptions[0]?.text || 'Taxa personalizada') : 'Taxa personalizada';
             window.__simulacaoAtual={taxaEstimada:document.getElementById('ajustarTaxaCenario').checked && (produto==='imovel' || produto==='auto') && bancoSelecionado!=='Personalizar taxa',produto:produtoEl.options[produtoEl.selectedIndex].text,credito,prazoCons,prazoFin,mesCont,parcelaPre,parcelaPos,lanceLivre:lanceProprioAplicado,lanceEmbutido:embutidoAplicado,creditoLiquido,desembolsoCons,custoFin,diferenca,juros:fin.juros,entrada:valorEntrada,sistema,banco:bancoSelecionado,taxaAnual:jurosAA,iof:custosFin.iof,tarifas:custosFin.tarifas,seguros:custosFin.totalSeguros,administracao:custosFin.totalAdministracao,saldoFinanciado:custosFin.saldoFinanciado};
         }
         const historicoIndices={};
@@ -1757,7 +1793,7 @@
           'valorizacaoIndice','iofModoFin','iofManualFin','seguroMIPFin','seguroDFIFin',
           'seguroPrestamistaFin','seguroBemFin','tarifaAvaliacaoFin','tarifaCadastroFin',
           'registroFin','outrasTarifasFin','tarifaAdmMensalFin','financiarEncargosFin',
-          'encargosAutomaticosFin','tipoImovelFin','perfilTomadorFin'
+          'encargosAutomaticosFin','tipoImovelFin','perfilTomadorFin','bancoHome'
         ];
         // A personalização e o compartilhamento são iguais para o administrador e para qualquer consultor.
         function limparLinkCompartilhado(){
@@ -1777,6 +1813,7 @@
             url.searchParams.set('whatsapp',dados.numero);
             if(modo==='simulacao'){
               calcular();
+              if(document.getElementById('produto').value==='capital_giro' && !document.getElementById('avisoTaxaHome').hidden)throw new Error('Informe a taxa anual da proposta antes de compartilhar.');
               url.searchParams.set('sim','1');
               url.searchParams.set('jurosUnidade',jurosEmUnidadeAnual(document.getElementById('produto').value,document.getElementById('modalidadeEmprestimo').value)?'anual':'mensal');
               url.searchParams.set('produto',document.getElementById('produto').value);
@@ -1853,6 +1890,8 @@
           for(const id of ['credito','prazoConsorcio','planoUnifisa'])restaurar(id);
           if(document.getElementById('planoUnifisa').value)aplicarTabelaUnifisa();
           restaurar('modalidadeEmprestimo');
+          if(valorProduto==='capital_giro' && q.get('s_modalidadeEmprestimo')==='home' && !q.has('s_bancoHome'))document.getElementById('bancoHome').value='manual';
+          restaurar('bancoHome');
           restaurar('linhaCreditoRural');
           restaurar('perfilTomadorFin');
           if(valorProduto==='capital_giro')atualizarEmprestimoEmpresarial();

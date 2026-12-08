@@ -147,6 +147,8 @@ const camposRurais=new Map([
  ['produto',{value:'capital_giro'}],
  ['modalidadeEmprestimo',{value:'rural'}],
  ['linhaCreditoRural',{value:'pronamp'}],
+ ['bancoHome',{value:'santander'}],
+ ['seletorHome',{style:{}}],
  ['jurosBanco',{value:''}],
  ['notaEmprestimo',{textContent:''}],
  ['seletorCreditoRural',{style:{display:'none'}}],
@@ -175,8 +177,14 @@ for(const [linha,taxa] of Object.entries({
 camposRurais.get('modalidadeEmprestimo').value='home';
 ctxRural.atualizarEmprestimoEmpresarial();
 assert.equal(camposRurais.get('seletorCreditoRural').style.display,'none');
-assert.equal(Number(camposRurais.get('jurosBanco').value),15.25);
-assert.match(camposRurais.get('notaEmprestimo').textContent,/HIPÓTESE/);
+for(const [banco,mensal] of Object.entries({santander:1.12,interFixo:1.50,interIpca:1.19,bradesco:1.59,caixa:1.32})){
+ camposRurais.get('bancoHome').value=banco;
+ ctxRural.atualizarEmprestimoEmpresarial();
+ perto(Number(camposRurais.get('jurosBanco').value),((1+mensal/100)**12-1)*100,0.005);
+}
+camposRurais.get('bancoHome').value='itau';
+ctxRural.atualizarEmprestimoEmpresarial();
+assert.equal(camposRurais.get('jurosBanco').value,'');
 camposRurais.get('modalidadeEmprestimo').value='pronampe';
 ctxRural.atualizarEmprestimoEmpresarial();
 assert.equal(Number(camposRurais.get('jurosBanco').value),19.75);
@@ -329,7 +337,11 @@ ctxEncargos.sincronizarIOFConformeFinalidade();
 assert.equal(camposEncargos.get('iofModoFin').value,'auto_pf','Home Equity PF: IOF tributável');
 assert.ok(ctxEncargos.calcularEncargosFinanciamento('capital_giro',100000,18.16,60,'price').iof>0);
 camposEncargos.get('perfilTomadorFin').value='pj';
+for(const [id,campo] of camposRurais)if(!camposEncargos.has(id))camposEncargos.set(id,{...campo});
+camposEncargos.set('rotuloJurosBanco',{});
+vm.runInContext(html.slice(inicioRural,fimRural),ctxEncargos);
 ctxEncargos.alterarPerfilTomadorFin();
+assert.equal(camposEncargos.get('jurosBanco').value,'');
 assert.equal(camposEncargos.get('iofModoFin').value,'auto_pj','Home Equity PJ: IOF automático pela regra geral');
 assert.ok(ctxEncargos.calcularEncargosFinanciamento('capital_giro',100000,15.25,60,'price').iof>0);
 assert.equal(ctxEncargos.calcularEncargosFinanciamento('capital_giro',100000,15.25,60,'price').iof,ctxEncargos.calcularIOFEstimadoPessoaFisica(100000,15.25,60,'price'));
